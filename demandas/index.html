@@ -106,6 +106,61 @@ dialog input,dialog select,dialog textarea{width:100%}
 #lbtn{width:100%;margin-top:16px;background:var(--pri);color:#fff;border-color:var(--pri);font-weight:600}
 #lbtn:disabled{opacity:.6}
 .lerro{color:var(--red);font-size:13px;margin-top:12px;min-height:18px}
+
+/* ===== layout geral do cabecalho ===== */
+html,body{max-width:100%;overflow-x:hidden}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hdr h1{margin:0 0 12px}
+.grp{display:flex;gap:8px;flex-wrap:wrap}
+.t-short,#menuBtn,#fab,.voltar,.dots{display:none}
+/* ===== CELULAR ===== */
+@media (max-width:700px){
+  .wrap{padding:10px 12px 90px}
+  .hdr{gap:6px;flex-wrap:wrap}
+  .hdr h1{font-size:17px;margin:0 0 8px;flex:1}
+  .t-long{display:none}.t-short{display:inline}
+  #menuBtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:40px;padding:0;margin-bottom:8px;font-size:18px}
+  .grp{display:none;flex-basis:100%;margin-bottom:10px}
+  .hdr.open .grp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grp button{width:100%;white-space:normal;overflow-wrap:anywhere}
+  input,select,textarea{font-size:16px}
+  button{min-height:40px}
+  .topo{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:8px}
+  .acoes{order:1;width:100%;flex-wrap:nowrap;gap:8px}
+  .acoes .seg{flex:1;display:flex}
+  .acoes .seg button{flex:1;padding:10px 6px}
+  .acoes #novo{flex:1.1;padding:10px 8px;white-space:nowrap}
+  .topo .stats{order:2;width:100%;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .topo .stats::-webkit-scrollbar{display:none}
+  .stat{flex:0 0 auto;padding:6px 12px;border-radius:10px}
+  .stat b{font-size:17px}.stat span{font-size:11px;white-space:nowrap}
+  .bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .bar #busca{grid-column:1 / -1;min-width:0;width:100%}
+  .bar select{width:100%;min-width:0}
+  .calHead{gap:6px;margin-bottom:8px;flex-wrap:nowrap}
+  .calHead .diaTxt{min-width:0;flex:1;text-align:right;font-size:15px}
+  .calGrid{gap:3px}
+  .wd{font-size:11px;padding:2px 0}
+  .cell{min-width:0;min-height:54px;padding:5px 2px;border-radius:8px;display:flex;flex-direction:column;align-items:center}
+  .cell .n{font-size:13px;margin-bottom:4px}
+  .cell .chip,.cell .mais{display:none}
+  .cell .dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:100%}
+  .dots i{width:8px;height:8px;border-radius:50%;background:var(--atd);display:block}
+  .dots i.imp{background:var(--imp)}
+  .dots i.done{opacity:.3}
+  .dots b{font-size:10px;font-weight:600;color:var(--mut);line-height:8px}
+  .voltar{display:inline-block;margin:10px 0 0;padding:6px 12px;font-size:13px;min-height:34px}
+  .ag h2{margin:12px 2px 8px}
+  .ai{padding:12px}
+  .ai input[type=checkbox]{width:26px;height:26px}
+  .board{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px}
+  .col{flex:0 0 84%;scroll-snap-align:start}
+  dialog{width:96vw;max-height:92vh;overflow-y:auto;padding:14px}
+  dialog input[type=date],dialog input[type=time]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:42px}
+  .act{position:sticky;bottom:-14px;background:var(--card);padding:10px 0 2px}
+  .lmain{gap:18px;align-content:center}
+  #fab{display:flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:58px;height:58px;min-height:0;border-radius:50%;background:var(--pri);color:#fff;border:0;font-size:32px;line-height:1;padding:0 0 3px;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:20}
+}
 </style>
 </head>
 <body>
@@ -124,16 +179,19 @@ dialog input,dialog select,dialog textarea{width:100%}
 <div class="linstall"><button id="instalar" type="button">⬇ Instalar app</button><div class="idica" id="idica"></div></div>
 </div>
 <input type="file" id="arq" accept=".json,application/json" style="display:none">
+<button id="fab" type="button" aria-label="Nova demanda">+</button>
 <div class="wrap">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h1>Controle de Demandas — Atendimento e Implantação</h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="bkp">⬇ Backup</button><button id="imp">⬆ Importar</button><button id="sair">Sair</button><button id="tema"></button></span></div>
+  <div class="hdr"><h1><span class="t-long">Controle de Demandas — Atendimento e Implantação</span><span class="t-short">Controle de Demandas</span></h1>
+  <button id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+  <div class="grp" id="grp"><button id="bkp">⬇ Backup</button><button id="imp">⬆ Importar</button><button id="tema"></button><button id="sair">Sair</button></div></div>
   
   <div class="topo"><div class="stats" id="stats"></div><div class="acoes" id="acoes"></div></div>
   <div class="bar">
     <button class="pri" id="novo">+ Nova demanda</button>
     <span class="seg"><button id="vCal">Calendário</button><button id="vQuadro">Quadro</button></span>
     <input id="busca" placeholder="Buscar cliente ou título">
-    <select id="fTipo"><option value="">Todos os tipos</option><option>Atendimento</option><option>Implantação</option></select>
-    <select id="fResp"><option value="">Todos os responsáveis</option></select>
+    <select id="fTipo"><option value="">Tipo</option><option>Atendimento</option><option>Implantação</option></select>
+    <select id="fResp"><option value="">Responsável</option></select>
   </div>
   <div class="diaBar" id="diaBar">
     <button id="dAnt">◀</button><button id="dHoje">Hoje</button><button id="dProx">▶</button>
@@ -230,7 +288,7 @@ function render(){
   const list=items.filter(i=>(!ft||i.tipo===ft)&&(!fr||i.resp===fr)&&(!q||((i.cliente||"")+" "+(i.titulo||"")).toLowerCase().includes(q)));
   const resps=[...new Set(items.map(i=>i.resp).filter(Boolean))].sort();
   const cur=$("fResp").value;
-  $("fResp").innerHTML='<option value="">Todos os responsáveis</option>';
+  $("fResp").innerHTML='<option value="">Responsável</option>';
   $("resps").innerHTML="";
   resps.forEach(r=>{const o=document.createElement("option");o.value=o.textContent=r;$("fResp").appendChild(o);const p=document.createElement("option");p.value=r;$("resps").appendChild(p)});
   $("fResp").value=cur;
@@ -325,16 +383,21 @@ function renderCal(list){
     const ds=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
     const arr=por[ds]||[];
     const c=document.createElement("div");c.className="cell"+(ds===hoje()?" hj":"")+(ds===dia?" sel":"");
-    c.onclick=()=>{dia=ds;render()};
+    c.onclick=()=>{dia=ds;render();if(window.innerWidth<=800)setTimeout(()=>$("agenda").scrollIntoView({behavior:"smooth",block:"start"}),60)};
     const n=document.createElement("div");n.className="n";n.textContent=d;c.appendChild(n);
     arr.slice(0,3).forEach(i=>{const p=document.createElement("div");p.className="chip"+(i.tipo==="Implantação"?" imp":"")+(diaFeito(i,ds)?" done":"");p.textContent=(multi(i)?"↔ ":"")+(i.hora_ini?i.hora_ini+" ":"")+(i.cliente||i.titulo||"");c.appendChild(p)});
     if(arr.length>3){const mo=document.createElement("div");mo.className="mais";mo.textContent="+"+(arr.length-3)+" mais";c.appendChild(mo)}
+    const dt=document.createElement("div");dt.className="dots";
+    arr.slice(0,6).forEach(i=>{const e=document.createElement("i");e.className=(i.tipo==="Implantação"?"imp":"")+(diaFeito(i,ds)?" done":"");dt.appendChild(e)});
+    if(arr.length>6){const m=document.createElement("b");m.textContent="+"+(arr.length-6);dt.appendChild(m)}
+    c.appendChild(dt);
     g.appendChild(c)}
   box.appendChild(g);
 }
 
 function renderAgenda(list){
   const box=$("agenda");box.innerHTML="";
+  if(vista==="cal"){const v=document.createElement("button");v.className="voltar";v.textContent="↑ Voltar ao calendário";v.onclick=()=>$("cal").scrollIntoView({behavior:"smooth",block:"start"});box.appendChild(v)}
   const aberta=i=>i.status!=="Concluído";
   const feito=i=>diaFeito(i,dia);
   const eHoje=dia===hoje();
@@ -422,6 +485,12 @@ $("dHoje").onclick=()=>{dia=hoje();render()};
 $("dPick").onchange=()=>{if($("dPick").value){dia=$("dPick").value;render()}};
 
 window.__ok=true;
+{
+  const hdr=document.querySelector(".hdr");
+  $("menuBtn").onclick=()=>{hdr.classList.toggle("open");$("menuBtn").setAttribute("aria-expanded",hdr.classList.contains("open"))};
+  $("grp").addEventListener("click",e=>{if(e.target.closest("button")){hdr.classList.remove("open");$("menuBtn").setAttribute("aria-expanded","false")}});
+  $("fab").onclick=()=>$("novo").click();
+}
 const CONFIGURADO=!!(firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("COLE"));
 const CAMPOS_IMP=["cliente","titulo","tipo","prio","resp","prazo","status","obs","inicio","hora_ini","hora_fim","dias_ok"];
 function mostraLogin(msg){$("login").style.display="flex";$("lform").style.visibility="visible";$("lerro").textContent=msg||""}
