@@ -1,0 +1,5 @@
+demandas.db
+demandas.json
+backup-demandas-*.json
+backup-demandas-*.db
+__pycache__/

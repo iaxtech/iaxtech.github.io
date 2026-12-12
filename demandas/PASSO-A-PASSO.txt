@@ -1,0 +1,169 @@
+CONTROLE DE DEMANDAS NA INTERNET
+Visual Studio Code + GitHub + Firebase + dominio proprio
+=========================================================
+
+COMO AS PECAS SE ENCAIXAM
+- Visual Studio Code ..... onde voce edita os arquivos no seu computador.
+- GitHub (Pages) ......... hospeda a pagina (index.html) na internet, de graca.
+- Firebase ............... guarda as demandas (Firestore) e controla o login
+                           por e-mail e senha (Authentication).
+- Dominio ................ o endereco bonito, ex.: controle.suaempresa.com.br
+
+Fluxo: voce edita no VS Code -> envia para o GitHub -> o GitHub publica.
+Os dados ficam no Firebase, protegidos por login e por regras.
+
+CUSTOS
+- Firebase: plano gratuito (Spark), sem cartao. Para 2 pessoas sobra folga.
+- GitHub Pages: gratuito para repositorio publico.
+- Dominio: pago por ano (registro.br para .com.br, ou outro registrador).
+
+Tempo estimado: 1h30 na primeira vez (sem contar a espera do dominio).
+
+
+PARTE 1 - PROGRAMAS E CONTAS
+1. Instale o Visual Studio Code:   https://code.visualstudio.com
+2. Instale o Git para Windows:     https://git-scm.com/download/win
+   (aceite as opcoes padrao). O VS Code usa o Git para enviar ao GitHub.
+3. Crie uma conta no GitHub:       https://github.com
+4. Tenha uma conta Google (para entrar no Firebase).
+5. No VS Code, clique no icone de blocos (Extensoes) e instale "Live Server"
+   (autor: Ritwick Dey). Serve para testar a pagina no seu computador.
+
+
+PARTE 2 - CRIAR O PROJETO NO FIREBASE
+Acesse https://console.firebase.google.com e entre com a conta Google.
+
+A) Criar o projeto
+   1. "Criar um projeto" > de um nome (ex.: controle-demandas-iaxtech) > Continuar.
+   2. O Google Analytics pode ficar DESATIVADO > Criar projeto.
+
+B) Ativar o login por e-mail e senha
+   1. Menu "Criar" (Build) > Authentication > "Vamos comecar".
+   2. Aba "Metodo de login" > E-mail/senha > ative a 1a opcao > Salvar.
+   3. Aba "Usuarios" > "Adicionar usuario": digite e-mail e senha da pessoa 1.
+      Repita para a pessoa 2. (Senhas com 8+ caracteres.)
+   4. Na lista de usuarios, copie o "UID de usuario" de cada um
+      (texto comprido de letras e numeros). Guarde num bloco de notas.
+
+C) Criar o banco de dados (Firestore)
+   1. Menu "Criar" > Firestore Database > "Criar banco de dados".
+   2. Local: escolha southamerica-east1 (Sao Paulo). ATENCAO: nao da para mudar depois.
+   3. Escolha "Iniciar no modo de producao" > Criar.
+   4. Aba "Regras": apague tudo e cole o conteudo do arquivo firestore.rules
+      (deste pacote), trocando COLE_UID_1 e COLE_UID_2 pelos UIDs copiados.
+      Clique em "Publicar".
+      -> So essas duas pessoas conseguem ler/gravar. Qualquer outra pessoa,
+         mesmo que crie conta, fica bloqueada.
+
+D) Pegar as chaves do site
+   1. Engrenagem ao lado de "Visao geral do projeto" > Configuracoes do projeto.
+   2. Aba "Geral" > role ate "Seus apps" > icone </> (Web).
+   3. De um apelido (ex.: controle) e NAO marque "Firebase Hosting" > Registrar app.
+   4. Aparece o "firebaseConfig". Copie os valores para o arquivo
+      firebase-config.js (apiKey, authDomain, projectId etc.).
+   Obs.: essas chaves nao sao segredo. A seguranca vem do login + regras.
+
+
+PARTE 3 - ABRIR NO VS CODE E TESTAR NO SEU COMPUTADOR
+1. Crie uma pasta, ex.: Documentos\controle-demandas, e coloque nela os
+   arquivos deste pacote (index.html, firebase-config.js, firestore.rules,
+   exportar_para_json.py, .gitignore).
+2. VS Code > Arquivo > Abrir Pasta > escolha essa pasta.
+3. Abra o firebase-config.js e cole suas chaves (Parte 2-D). Salve (Ctrl+S).
+4. Clique com o botao direito em index.html > "Open with Live Server".
+   O navegador abre em http://127.0.0.1:5500 com a tela de login.
+   (Nao abra o index.html com dois cliques: o login nao funciona assim.)
+5. Entre com o e-mail e a senha criados no Firebase. Crie uma demanda de teste
+   e apague depois.
+
+
+PARTE 4 - LEVAR AS DEMANDAS QUE VOCE JA TEM (banco local demandas.db)
+1. Copie o demandas.db da pasta ControleDemandas (do notebook) para esta pasta.
+   Feche o sistema do notebook antes (botao Encerrar).
+2. No VS Code: Terminal > Novo Terminal e rode:
+       python exportar_para_json.py
+   Isso cria o demandas.json.
+3. Na pagina (Live Server), clique em "Importar" e escolha o demandas.json.
+   Confirme. Importe UMA vez so (importar de novo duplica as demandas).
+   Os arquivos demandas.db e demandas.json nao sobem ao GitHub (.gitignore).
+
+
+PARTE 5 - COLOCAR NO GITHUB E PUBLICAR
+1. No VS Code, icone "Controle do Codigo-Fonte" (3o da lateral) >
+   "Inicializar Repositorio".
+2. Escreva uma mensagem (ex.: "primeira versao") > Commit
+   (se perguntar, confirme "Sim" para adicionar tudo).
+   Se o Git pedir nome e e-mail, rode no terminal do VS Code:
+       git config --global user.name "Seu Nome"
+       git config --global user.email "seu@email.com"
+3. Clique em "Publicar Branch" > entre no GitHub quando o navegador abrir >
+   escolha REPOSITORIO PUBLICO (o GitHub Pages gratuito exige isso).
+   Nome sugerido: controle-demandas.
+   -> Codigo publico nao e problema aqui: ninguem acessa os dados sem login,
+      e as regras do Firestore bloqueiam todo o resto. Nunca coloque no
+      repositorio senhas ou "chaves de administrador" (service account).
+4. No GitHub, abra o repositorio > Settings > Pages >
+   "Build and deployment": Source = "Deploy from a branch" >
+   Branch = main, pasta "/ (root)" > Save.
+5. Em 1 a 3 minutos o site fica em:
+       https://SEUUSUARIO.github.io/controle-demandas/
+6. IMPORTANTE - liberar esse endereco no Firebase:
+   Authentication > Configuracoes > "Dominios autorizados" > Adicionar dominio
+   > SEUUSUARIO.github.io
+7. Abra o endereco, entre com e-mail e senha. Pronto: pessoa 1 e 2 ja acessam.
+
+
+PARTE 6 - DOMINIO PROPRIO
+Recomendado: usar um SUBDOMINIO (ex.: controle.suaempresa.com.br).
+Se voce ja tem o dominio da empresa, so crie o subdominio. Se nao tem:
+compre no registro.br (.com.br) ou em outro registrador.
+
+1. No GitHub: repositorio > Settings > Pages > "Custom domain" >
+   digite controle.suaempresa.com.br > Save.
+   (Faca isso ANTES de mexer no DNS, como o GitHub recomenda.)
+2. No painel de DNS do seu dominio (registro.br > Editar zona, ou o painel do
+   seu registrador), crie UM registro:
+       Tipo: CNAME     Nome: controle     Valor: SEUUSUARIO.github.io
+   O valor e so SEUUSUARIO.github.io, sem o nome do repositorio.
+   Se existir um registro padrao no mesmo nome, apague-o antes.
+   Nao use registros "curinga" (*).
+3. Aguarde. O DNS pode levar ate 24 horas (geralmente minutos).
+4. Voltando em Settings > Pages, marque "Enforce HTTPS" quando a opcao liberar.
+5. Firebase > Authentication > Configuracoes > Dominios autorizados >
+   adicione controle.suaempresa.com.br
+6. O GitHub cria um arquivo CNAME no repositorio. No VS Code, clique em
+   "Sincronizar alteracoes" (ou rode git pull) para trazer esse arquivo.
+
+Se quiser o dominio sem subdominio (suaempresa.com.br), crie 4 registros tipo A
+no nome @ apontando para:
+       185.199.108.153   185.199.109.153   185.199.110.153   185.199.111.153
+e, de preferencia, tambem um CNAME "www" -> SEUUSUARIO.github.io.
+Para evitar que outra pessoa use seu dominio no GitHub, verifique o dominio em
+GitHub > Settings (da sua conta) > Pages > "Add a domain".
+
+
+PARTE 7 - DIA A DIA
+- Mudar a pagina: edite no VS Code > Commit > "Sincronizar alteracoes".
+  Em poucos minutos o site atualiza (Ctrl+F5 para ver).
+- Nova pessoa: Firebase > Authentication > Adicionar usuario > copie o UID >
+  Firestore > Regras > acrescente o UID na lista > Publicar.
+- Tirar acesso: remova o UID da regra e apague o usuario.
+- Esqueceu a senha: Authentication > Usuarios > menu da pessoa > redefinir senha.
+- Backup: botao "Backup" no topo baixa um arquivo .json com todas as demandas.
+  Faca toda semana e guarde fora do computador (Drive, pendrive).
+  Para restaurar, use "Importar" (so em um banco vazio, senao duplica).
+
+
+SE DER ERRO
+- Tela diz "Falta configurar o Firebase": cole as chaves no firebase-config.js.
+- "E-mail ou senha incorretos": confira o usuario em Authentication > Usuarios.
+- "Este usuario nao tem permissao": o UID dele nao esta nas regras (Parte 2-C-4)
+  ou as regras nao foram publicadas.
+- Tela em branco ao abrir o arquivo: abra pelo Live Server, nao com dois cliques.
+- Site novo no GitHub da erro 404: aguarde 3 minutos e confira Settings > Pages.
+- Dominio nao abre: confirme o CNAME no DNS e espere a propagacao.
+- Login falha so no dominio novo: adicione o dominio em "Dominios autorizados".
+
+LIMITES DO PLANO GRATUITO DO FIREBASE (Spark)
+Firestore: 1 GiB armazenado, 50 mil leituras e 20 mil gravacoes por dia.
+Para 2 pessoas usando o sistema, nao chega nem perto.

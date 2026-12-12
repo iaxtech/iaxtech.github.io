@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Controle de Demandas</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1d2330;--mut:#6b7385;--bd:#dfe3ea;--pri:#0f9d8a;--atd:#3b6fd4;--imp:#d9822b;--red:#c9473d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1e222b;--tx:#e8ebf2;--mut:#9aa3b5;--bd:#2f3542;--pri:#2cc5af;--atd:#6b9bf0;--imp:#f0a458;--red:#ef7b72}}
+:root[data-theme="dark"]{--bg:#14171d;--card:#1e222b;--tx:#e8ebf2;--mut:#9aa3b5;--bd:#2f3542;--pri:#2cc5af;--atd:#6b9bf0;--imp:#f0a458;--red:#ef7b72;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
+button{cursor:pointer}
+button.pri{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:600}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px}
+.stat b{display:block;font-size:20px}
+.stat span{color:var(--mut);font-size:12px}
+.stat{cursor:pointer}.stat:hover{border-color:var(--pri)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px;min-height:120px}
+.col h2{font-size:13px;margin:2px 4px 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--atd);border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer}
+.card.imp{border-left-color:var(--imp)}
+.card .t{font-weight:600;margin-bottom:2px}
+.card .c{color:var(--mut);font-size:12px}
+.tag{display:inline-block;font-size:11px;border-radius:99px;padding:1px 8px;margin:6px 4px 0 0;background:var(--bg);border:1px solid var(--bd)}
+.tag.alta{color:var(--red);border-color:var(--red)}
+.late{color:var(--red);font-weight:600}
+dialog{border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);width:min(520px,94vw);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+dialog input,dialog select,dialog textarea{width:100%}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act{display:flex;gap:8px;justify-content:space-between;margin-top:14px}
+.msg{color:var(--mut);font-size:12px;margin-top:8px}
+.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.diaBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.diaTxt{font-weight:600;text-transform:capitalize;min-width:200px;text-align:center}
+.ag{max-width:none}
+#split:not(.cal) .ag{max-width:820px}
+.ag h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:16px 2px 8px}
+.ag h2.late{color:var(--red)}
+.ai{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--atd);border-radius:8px;padding:10px;margin-bottom:8px}
+.ai.imp{border-left-color:var(--imp)}
+.ai input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none}
+.ai .tx{flex:1;cursor:pointer}
+.ai.done .t{text-decoration:line-through;color:var(--mut)}
+.vazio{color:var(--mut);padding:8px 2px}
+.dica{font-size:12px;color:var(--mut);margin-top:8px}
+#cal{max-width:none}
+.bar .seg{order:0;display:inline-flex}
+.bar #novo{order:1;margin-left:auto;padding:10px 18px}
+.bar::after{content:"";order:1;flex-basis:100%;height:0}
+.bar #busca,.bar #fTipo,.bar #fResp{order:2}
+.bar #busca{flex:1;min-width:180px}
+.seg button{padding:10px 16px}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.topo .stats{margin-bottom:0}
+.acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.acoes .seg{display:inline-flex}
+.acoes #novo{padding:10px 18px}
+.bar::after{display:none}
+#split{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+#split.cal{grid-template-columns:minmax(0,2fr) minmax(280px,1fr)}
+@media (max-width:800px){#split.cal{grid-template-columns:minmax(0,1fr)}}
+.calHead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.calGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:8px}
+.wd{font-size:12px;color:var(--mut);text-align:center;padding:4px 0}
+.cell{background:var(--card);border:1px solid var(--bd);border-radius:8px;min-height:100px;padding:6px;cursor:pointer;overflow:hidden}
+.cell.vz{background:transparent;border:none;cursor:default}
+.cell.hj{border-color:var(--pri)}
+.cell.sel{outline:2px solid var(--pri)}
+.cell .n{font-size:12px;font-weight:600;margin-bottom:2px}
+.chip{font-size:11px;background:var(--bg);border-left:3px solid var(--atd);border-radius:4px;padding:1px 4px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.imp{border-left-color:var(--imp)}
+.chip.done{opacity:.5;text-decoration:line-through}
+.mais{font-size:11px;color:var(--mut)}
+@media (max-width:600px){.cell{min-height:56px}.chip{height:6px;padding:0;font-size:0;border-left-width:6px}}
+#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+#login form{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;width:min(360px,100%);visibility:hidden}
+#login input{width:100%}
+#login p{color:var(--mut);margin:0 0 8px;font-size:13px}
+#lbtn{width:100%;margin-top:16px;background:var(--pri);color:#fff;border-color:var(--pri);font-weight:600}
+#lbtn:disabled{opacity:.6}
+.lerro{color:var(--red);font-size:13px;margin-top:12px;min-height:18px}
+</style>
+</head>
+<body>
+<div id="login"><form id="lform">
+  <h1>Controle de Demandas</h1>
+  <p>Atendimento e Implantação · entre com seu e-mail e senha</p>
+  <label for="lemail">E-mail</label><input id="lemail" type="email" autocomplete="username" required>
+  <label for="lsenha">Senha</label><input id="lsenha" type="password" autocomplete="current-password" required>
+  <button id="lbtn" type="submit">Entrar</button>
+  <div class="lerro" id="lerro"></div>
+</form></div>
+<input type="file" id="arq" accept=".json,application/json" style="display:none">
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h1>Controle de Demandas — Atendimento e Implantação</h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="bkp">⬇ Backup</button><button id="imp">⬆ Importar</button><button id="sair">Sair</button><button id="tema"></button></span></div>
+  
+  <div class="topo"><div class="stats" id="stats"></div><div class="acoes" id="acoes"></div></div>
+  <div class="bar">
+    <button class="pri" id="novo">+ Nova demanda</button>
+    <span class="seg"><button id="vCal">Calendário</button><button id="vQuadro">Quadro</button></span>
+    <input id="busca" placeholder="Buscar cliente ou título">
+    <select id="fTipo"><option value="">Todos os tipos</option><option>Atendimento</option><option>Implantação</option></select>
+    <select id="fResp"><option value="">Todos os responsáveis</option></select>
+  </div>
+  <div class="diaBar" id="diaBar">
+    <button id="dAnt">◀</button><button id="dHoje">Hoje</button><button id="dProx">▶</button>
+    <span class="diaTxt" id="diaTxt"></span>
+    <input type="date" id="dPick">
+  </div>
+  <div id="split"><div id="cal"></div>
+  <div class="ag" id="agenda"></div></div>
+  <div class="board" id="board"></div>
+  <div class="msg" id="msg">Carregando...</div>
+</div>
+
+<dialog id="dlgLista">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="lTitulo"></b><button id="lFechar">Fechar</button></div>
+  <div id="lItens" style="margin-top:10px"></div>
+</dialog>
+
+<dialog id="dlg">
+  <b id="dTitulo">Nova demanda</b>
+  <label>Cliente</label><input id="cliente">
+  <label>Título / o que precisa ser feito</label><input id="titulo">
+  <div class="row">
+    <div><label>Tipo</label><select id="tipo"><option>Atendimento</option><option>Implantação</option></select></div>
+    <div><label>Prioridade</label><select id="prio"><option>Normal</option><option>Alta</option><option>Baixa</option></select></div>
+  </div>
+  <label>Responsável</label><input id="resp" list="resps" placeholder="Nome"><datalist id="resps"></datalist>
+  <div class="row">
+    <div><label>Início (data)</label><input id="inicio" type="date"></div>
+    <div><label>Início (hora)</label><input id="hini" type="time"></div>
+  </div>
+  <div class="row">
+    <div><label>Final / prazo (data)</label><input id="prazo" type="date"></div>
+    <div><label>Final (hora)</label><input id="hfim" type="time"></div>
+  </div>
+  <div class="dica">Atendimento ou implantação de vários dias: informe a data de início e a data final. Ele aparece em todos os dias do período, e você marca cada dia como concluído.</div>
+  <label>Status</label>
+  <select id="status"><option>A fazer</option><option>Em andamento</option><option>Aguardando cliente</option><option>Concluído</option></select>
+  <label>Observações</label><textarea id="obs" rows="4"></textarea>
+  <div class="act">
+    <button id="del" style="color:var(--red)">Excluir</button>
+    <span><button id="cancel">Cancelar</button> <button class="pri" id="save">Salvar</button></span>
+  </div>
+</dialog>
+
+<script>setTimeout(function(){if(!window.__ok){var f=document.getElementById("lform");if(f){f.style.visibility="visible";document.getElementById("lerro").textContent="Não foi possível carregar o sistema. Verifique a internet e recarregue a página."}}},8000)</script>
+<script type="module">
+import { firebaseConfig } from "./firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, doc as fsDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const STATUS=["A fazer","Em andamento","Aguardando cliente","Concluído"];
+const $=id=>document.getElementById(id);
+let col=null,items=[],editId=null,loaded=false;
+
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function hoje(){return iso(new Date())}
+function somaDias(s,n){const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return iso(d)}
+function fmt(d){if(!d)return"";const[a,m,dd]=d.split("-");return dd+"/"+m+"/"+a}
+
+const fc=d=>d?d.split("-").reverse().slice(0,2).join("/"):"";
+function iniDe(i){return i.inicio||i.prazo||""}
+function fimDe(i){return i.prazo||i.inicio||""}
+function multi(i){return !!(iniDe(i)&&fimDe(i)&&iniDe(i)!==fimDe(i))}
+function ocorre(i,d){const a=iniDe(i),b=fimDe(i);return !!a&&a<=d&&d<=b}
+function diasDe(i){const out=[];let d=iniDe(i);const f=fimDe(i);let n=0;while(d&&d<=f&&n<120){out.push(d);d=somaDias(d,1);n++}return out}
+function diasOk(i){return (i.dias_ok||"").split(",").filter(Boolean)}
+function diaFeito(i,d){return i.status==="Concluído"||(multi(i)&&diasOk(i).includes(d))}
+function horas(i){return i.hora_ini?(i.hora_fim?i.hora_ini+"–"+i.hora_fim:i.hora_ini):(i.hora_fim?"até "+i.hora_fim:"")}
+function periodo(i){
+  const a=iniDe(i),b=fimDe(i);if(!a)return"";
+  if(a===b)return fc(a)+(horas(i)?" "+horas(i):"");
+  return fc(a)+(i.hora_ini?" "+i.hora_ini:"")+" → "+fc(b)+(i.hora_fim?" "+i.hora_fim:"");
+}
+
+function render(){
+  const q=$("busca").value.toLowerCase(),ft=$("fTipo").value,fr=$("fResp").value;
+  const list=items.filter(i=>(!ft||i.tipo===ft)&&(!fr||i.resp===fr)&&(!q||((i.cliente||"")+" "+(i.titulo||"")).toLowerCase().includes(q)));
+  const resps=[...new Set(items.map(i=>i.resp).filter(Boolean))].sort();
+  const cur=$("fResp").value;
+  $("fResp").innerHTML='<option value="">Todos os responsáveis</option>';
+  $("resps").innerHTML="";
+  resps.forEach(r=>{const o=document.createElement("option");o.value=o.textContent=r;$("fResp").appendChild(o);const p=document.createElement("option");p.value=r;$("resps").appendChild(p)});
+  $("fResp").value=cur;
+
+  const abertas=items.filter(i=>i.status!=="Concluído");
+  const atrasadas=abertas.filter(i=>i.prazo&&i.prazo<hoje()).length;
+  $("stats").innerHTML="";
+  [["Em aberto",abertas.length],["Atendimento",abertas.filter(i=>i.tipo==="Atendimento").length],["Implantação",abertas.filter(i=>i.tipo==="Implantação").length],["Atrasadas",atrasadas],["Concluídos",items.length-abertas.length]].forEach(([l,v])=>{
+    const d=document.createElement("div");d.className="stat";
+    const b=document.createElement("b");b.textContent=v;const s=document.createElement("span");s.textContent=l;
+    d.append(b,s);d.onclick=()=>listaStat(l);$("stats").appendChild(d)});
+
+  $("board").innerHTML="";
+  STATUS.forEach(st=>{
+    const c=document.createElement("div");c.className="col";
+    const h=document.createElement("h2");
+    const n=list.filter(i=>i.status===st);
+    h.textContent=st+" ("+n.length+")";c.appendChild(h);
+    n.sort((a,b)=>(a.prazo||"9999").localeCompare(b.prazo||"9999")).forEach(i=>{
+      const k=document.createElement("div");k.className="card"+(i.tipo==="Implantação"?" imp":"");
+      const t=document.createElement("div");t.className="t";t.textContent=i.titulo||"(sem título)";
+      const cl=document.createElement("div");cl.className="c";cl.textContent=i.cliente||"";
+      k.append(t,cl);
+      const tags=[[i.tipo],[i.prio&&i.prio!=="Normal"?"Prioridade "+i.prio:"",i.prio==="Alta"?"alta":""],[i.resp?"👤 "+i.resp:""]];
+      tags.forEach(([x,cls])=>{if(!x)return;const s=document.createElement("span");s.className="tag "+(cls||"");s.textContent=x;k.appendChild(s)});
+      if(iniDe(i)){const s=document.createElement("div");s.className="c"+(i.status!=="Concluído"&&fimDe(i)<hoje()?" late":"");s.style.marginTop="6px";s.textContent=periodo(i);k.appendChild(s)}
+      k.onclick=()=>abrir(i);
+      c.appendChild(k)});
+    $("board").appendChild(c)});
+  $("agenda").style.display=vista==="quadro"?"none":"";
+  $("diaBar").style.display=vista==="agenda"?"":"none";
+  $("cal").style.display=vista==="cal"?"":"none";
+  $("board").style.display=vista==="quadro"?"":"none";
+  
+  $("vCal").className=vista==="cal"?"on":"";
+  $("vQuadro").className=vista==="quadro"?"on":"";
+  $("split").className=vista==="cal"?"cal":"";
+  if(vista==="cal")renderCal(list);
+  if(vista!=="quadro")renderAgenda(list);
+}
+
+function aplicaTema(t){document.documentElement.setAttribute("data-theme",t);$("tema").textContent=t==="dark"?"☀️ Modo claro":"🌙 Modo noite"}
+let tema="dark";
+aplicaTema(tema);
+$("tema").onclick=()=>{tema=tema==="dark"?"light":"dark";aplicaTema(tema);};
+
+$("acoes").append($("vCal").parentNode,$("novo"));
+let vista="cal",dia=hoje();
+
+function listaStat(l){
+  const hj=hoje();
+  let arr=items.filter(i=>l==="Concluídos"?i.status==="Concluído":i.status!=="Concluído");
+  if(l==="Atendimento"||l==="Implantação")arr=arr.filter(i=>i.tipo===l);
+  if(l==="Atrasadas")arr=arr.filter(i=>i.prazo&&i.prazo<hj);
+  arr.sort((a,b)=>(a.prazo||"9999").localeCompare(b.prazo||"9999"));
+  $("lTitulo").textContent=(l==="Em aberto"?"Demandas em aberto":l==="Atrasadas"?"Atrasadas":l==="Concluídos"?"Concluídas":l+" em aberto")+" ("+arr.length+")";
+  const box=$("lItens");box.innerHTML="";
+  if(!arr.length){const v=document.createElement("div");v.className="vazio";v.textContent="Nenhuma demanda aqui.";box.appendChild(v)}
+  arr.forEach(i=>{
+    const r=document.createElement("div");r.className="ai"+(i.tipo==="Implantação"?" imp":"");
+    const tx=document.createElement("div");tx.className="tx";
+    tx.onclick=()=>{$("dlgLista").close();abrir(i)};
+    const t=document.createElement("div");t.className="t";t.textContent=i.titulo||"(sem título)";
+    const c=document.createElement("div");c.className="c";c.textContent=i.cliente||"";
+    tx.append(t,c);
+    const atras=i.prazo&&i.prazo<hj;
+    [i.tipo,i.status,i.resp?"👤 "+i.resp:"",periodo(i)||"Sem prazo"].forEach((x,k)=>{if(!x)return;const s=document.createElement("span");s.className="tag"+(k===3&&atras?" alta":"");s.textContent=x;tx.appendChild(s)});
+    r.appendChild(tx);box.appendChild(r)});
+  $("dlgLista").showModal();
+}
+$("lFechar").onclick=()=>$("dlgLista").close();
+
+let mes=dia.slice(0,7);
+const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+function mudaMes(s,n){const[y,m]=s.split("-").map(Number);const d=new Date(y,m-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+function renderCal(list){
+  const box=$("cal");box.innerHTML="";
+  const[y,m]=mes.split("-").map(Number);
+  const hd=document.createElement("div");hd.className="calHead";
+  const ant=document.createElement("button");ant.textContent="◀";ant.onclick=()=>{mes=mudaMes(mes,-1);render()};
+  const prox=document.createElement("button");prox.textContent="▶";prox.onclick=()=>{mes=mudaMes(mes,1);render()};
+  const hj=document.createElement("button");hj.textContent="Hoje";hj.onclick=()=>{dia=hoje();mes=dia.slice(0,7);render()};
+  const tt=document.createElement("span");tt.className="diaTxt";tt.textContent=MESES[m-1]+" "+y;
+  hd.append(ant,hj,prox,tt);box.appendChild(hd);
+  const g=document.createElement("div");g.className="calGrid";
+  ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].forEach(n=>{const w=document.createElement("div");w.className="wd";w.textContent=n;g.appendChild(w)});
+  const first=new Date(y,m-1,1).getDay(),nd=new Date(y,m,0).getDate();
+  const por={};list.forEach(i=>{diasDe(i).forEach(d=>{(por[d]=por[d]||[]).push(i)})});
+  Object.values(por).forEach(a=>a.sort((x,y)=>(x.hora_ini||"99").localeCompare(y.hora_ini||"99")));
+  for(let k=0;k<first;k++){const e=document.createElement("div");e.className="cell vz";g.appendChild(e)}
+  for(let d=1;d<=nd;d++){
+    const ds=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    const arr=por[ds]||[];
+    const c=document.createElement("div");c.className="cell"+(ds===hoje()?" hj":"")+(ds===dia?" sel":"");
+    c.onclick=()=>{dia=ds;render()};
+    const n=document.createElement("div");n.className="n";n.textContent=d;c.appendChild(n);
+    arr.slice(0,3).forEach(i=>{const p=document.createElement("div");p.className="chip"+(i.tipo==="Implantação"?" imp":"")+(diaFeito(i,ds)?" done":"");p.textContent=(multi(i)?"↔ ":"")+(i.hora_ini?i.hora_ini+" ":"")+(i.cliente||i.titulo||"");c.appendChild(p)});
+    if(arr.length>3){const mo=document.createElement("div");mo.className="mais";mo.textContent="+"+(arr.length-3)+" mais";c.appendChild(mo)}
+    g.appendChild(c)}
+  box.appendChild(g);
+}
+
+function renderAgenda(list){
+  const box=$("agenda");box.innerHTML="";
+  const aberta=i=>i.status!=="Concluído";
+  const feito=i=>diaFeito(i,dia);
+  const eHoje=dia===hoje();
+  $("diaTxt").textContent=new Date(dia+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"})+(eHoje?" (hoje)":"");
+  $("dPick").value=dia;
+  const secs=[];
+  if(eHoje&&vista==="agenda")secs.push(["Atrasadas",list.filter(i=>aberta(i)&&i.prazo&&i.prazo<dia),true]);
+  secs.push([vista==="cal"?"Demandas de "+fmt(dia):"Para este dia",list.filter(i=>ocorre(i,dia)),false]);
+  if(eHoje&&vista==="agenda")secs.push(["Sem prazo definido",list.filter(i=>aberta(i)&&!i.prazo),false]);
+  secs.forEach(([nome,arr,late])=>{
+    if(late&&!arr.length)return;
+    const h=document.createElement("h2");h.textContent=nome+" ("+arr.length+")";if(late)h.className="late";box.appendChild(h);
+    if(!arr.length){const v=document.createElement("div");v.className="vazio";v.textContent="Nada agendado para este dia.";box.appendChild(v);return}
+    arr.sort((a,b)=>(feito(a)-feito(b))||(a.hora_ini||"99").localeCompare(b.hora_ini||"99")).forEach(i=>{
+      const r=document.createElement("div");r.className="ai"+(i.tipo==="Implantação"?" imp":"")+(feito(i)?" done":"");
+      const cb=document.createElement("input");cb.type="checkbox";cb.checked=feito(i);
+      cb.onchange=async()=>{
+        if(!col)return;
+        let upd;
+        if(multi(i)){
+          const ok=new Set(diasOk(i));
+          if(cb.checked)ok.add(dia);else ok.delete(dia);
+          const todos=diasDe(i).every(d=>ok.has(d));
+          let st=i.status;
+          if(todos)st="Concluído";else if(st==="Concluído"||st==="A fazer")st="Em andamento";
+          upd={dias_ok:[...ok].sort().join(","),status:st};
+        }else upd={status:cb.checked?"Concluído":"A fazer"};
+        try{await col.doc(i.id).update(upd)}catch(e){$("msg").textContent="Não foi possível atualizar."}
+      };
+      const tx=document.createElement("div");tx.className="tx";tx.onclick=()=>abrir(i);
+      const t=document.createElement("div");t.className="t";t.textContent=i.titulo||"(sem título)";
+      const c=document.createElement("div");c.className="c";c.textContent=i.cliente||"";
+      tx.append(t,c);
+      [horas(i)?"🕐 "+horas(i):"",multi(i)?"Dia "+(diasDe(i).indexOf(dia)+1)+" de "+diasDe(i).length:"",multi(i)?periodo(i):"",i.tipo,i.status!=="Concluído"?i.status:"",i.resp?"👤 "+i.resp:"",i.prio==="Alta"?"Prioridade Alta":"",nome==="Atrasadas"?"Prazo "+fmt(i.prazo):""].forEach(x=>{if(!x)return;const s=document.createElement("span");s.className="tag"+(x==="Prioridade Alta"||nome==="Atrasadas"&&x.startsWith("Prazo")?" alta":"");s.textContent=x;tx.appendChild(s)});
+      if(i.obs){const o=document.createElement("div");o.className="c";o.style.marginTop="6px";o.textContent=i.obs.length>140?i.obs.slice(0,140)+"…":i.obs;tx.appendChild(o)}
+      r.append(cb,tx);box.appendChild(r)});
+  });
+}
+
+function abrir(i){
+  editId=i?i.id:null;
+  $("dTitulo").textContent=i?"Editar demanda":"Nova demanda";
+  $("cliente").value=i?.cliente||"";$("titulo").value=i?.titulo||"";
+  $("tipo").value=i?.tipo||"Atendimento";$("prio").value=i?.prio||"Normal";
+  $("resp").value=i?.resp||"";
+  const dpad=(vista!=="quadro"?dia:"");
+  $("prazo").value=i?(i.prazo||""):dpad;
+  $("inicio").value=i?(i.inicio||i.prazo||""):dpad;
+  $("hini").value=i?.hora_ini||"";$("hfim").value=i?.hora_fim||"";
+  $("status").value=i?.status||"A fazer";$("obs").value=i?.obs||"";
+  $("del").style.display=i?"":"none";
+  $("dlg").showModal();
+}
+
+$("novo").onclick=()=>abrir(null);
+$("cancel").onclick=()=>$("dlg").close();
+$("save").onclick=async()=>{
+  if(!col){$("msg").textContent="Salvamento indisponível: abra pelo link do Claude, logado.";$("dlg").close();return}
+  const data={cliente:$("cliente").value.trim(),titulo:$("titulo").value.trim(),tipo:$("tipo").value,prio:$("prio").value,resp:$("resp").value.trim(),prazo:$("prazo").value,inicio:$("inicio").value,hora_ini:$("hini").value,hora_fim:$("hfim").value,status:$("status").value,obs:$("obs").value,atualizado:Date.now()};
+  if(!data.titulo&&!data.cliente){return}
+  if(data.inicio&&!data.prazo)data.prazo=data.inicio;
+  if(data.prazo&&!data.inicio)data.inicio=data.prazo;
+  if(data.inicio&&data.prazo&&data.inicio>data.prazo){alert("A data de início não pode ser depois da data final.");return}
+  if(data.inicio&&data.inicio===data.prazo&&data.hora_ini&&data.hora_fim&&data.hora_ini>data.hora_fim){alert("A hora final não pode ser antes da hora de início.");return}
+  try{
+    if(editId)await col.doc(editId).update(data);
+    else{data.criado=Date.now();await col.add(data)}
+    $("dlg").close();
+  }catch(e){$("msg").textContent="Não foi possível salvar: "+(e&&e.code||"erro")}
+};
+$("del").onclick=async()=>{
+  if(!editId||!col)return;
+  if($("del").dataset.ok!=="1"){$("del").dataset.ok="1";$("del").textContent="Confirmar exclusão?";return}
+  $("del").dataset.ok="";$("del").textContent="Excluir";
+  try{await col.doc(editId).delete();$("dlg").close()}catch(e){$("msg").textContent="Não foi possível excluir."}
+};
+$("dlg").addEventListener("close",()=>{$("del").dataset.ok="";$("del").textContent="Excluir"});
+["busca","fTipo","fResp"].forEach(id=>$(id).addEventListener("input",render));
+
+$("vCal").onclick=()=>{vista="cal";mes=dia.slice(0,7);render()};
+$("vQuadro").onclick=()=>{vista="quadro";render()};
+$("dAnt").onclick=()=>{dia=somaDias(dia,-1);render()};
+$("dProx").onclick=()=>{dia=somaDias(dia,1);render()};
+$("dHoje").onclick=()=>{dia=hoje();render()};
+$("dPick").onchange=()=>{if($("dPick").value){dia=$("dPick").value;render()}};
+
+window.__ok=true;
+const CONFIGURADO=!!(firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("COLE"));
+const CAMPOS_IMP=["cliente","titulo","tipo","prio","resp","prazo","status","obs","inicio","hora_ini","hora_fim","dias_ok"];
+function mostraLogin(msg){$("login").style.display="flex";$("lform").style.visibility="visible";$("lerro").textContent=msg||""}
+function escondeLogin(){$("login").style.display="none"}
+if(!CONFIGURADO){
+  mostraLogin("Falta configurar o Firebase: abra o arquivo firebase-config.js e cole as chaves do seu projeto.");
+  $("lbtn").disabled=true;
+}else{
+  const app=initializeApp(firebaseConfig);
+  const auth=getAuth(app),db=getFirestore(app);
+  const COL=collection(db,"demandas");
+  let cancelar=null;
+  col={
+    async add(d){await addDoc(COL,Object.assign({},d,{criado:Date.now()}))},
+    doc(id){return{
+      async update(d){await updateDoc(fsDoc(db,"demandas",String(id)),d)},
+      async delete(){await deleteDoc(fsDoc(db,"demandas",String(id)))}
+    }}
+  };
+  onAuthStateChanged(auth,u=>{
+    if(cancelar){cancelar();cancelar=null}
+    if(!u){items=[];render();mostraLogin();return}
+    escondeLogin();
+    $("sair").textContent="Sair ("+(u.email||"")+")";
+    $("msg").textContent="Carregando...";
+    cancelar=onSnapshot(COL,snap=>{
+      items=snap.docs.map(x=>Object.assign({id:x.id},x.data())).sort((a,b)=>(a.criado||0)-(b.criado||0));
+      loaded=true;
+      $("msg").textContent=items.length?"":"Nenhuma demanda ainda. Clique em “+ Nova demanda”.";
+      render();
+    },e=>{
+      $("msg").textContent=(e&&e.code==="permission-denied")
+        ?"Este usuário não tem permissão. Confira os UIDs liberados nas regras do Firestore."
+        :"Erro ao carregar os dados. Verifique a internet.";
+    });
+  });
+  $("lform").addEventListener("submit",async ev=>{
+    ev.preventDefault();
+    $("lbtn").disabled=true;$("lerro").textContent="";
+    try{await signInWithEmailAndPassword(auth,$("lemail").value.trim(),$("lsenha").value);$("lsenha").value=""}
+    catch(e){
+      const c=e&&e.code||"";
+      $("lerro").textContent=
+        c==="auth/too-many-requests"?"Muitas tentativas. Aguarde alguns minutos e tente de novo.":
+        c==="auth/network-request-failed"?"Sem conexão com a internet.":
+        (c==="auth/invalid-email")?"E-mail inválido.":
+        "E-mail ou senha incorretos.";
+    }
+    $("lbtn").disabled=false;
+  });
+  $("sair").onclick=()=>signOut(auth);
+  $("bkp").onclick=()=>{
+    const b=new Blob([JSON.stringify(items.map(r=>{const o=Object.assign({},r);delete o.id;return o}),null,1)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="backup-demandas-"+hoje()+".json";
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+  $("imp").onclick=()=>$("arq").click();
+  $("arq").onchange=async()=>{
+    const f=$("arq").files[0];if(!f)return;
+    try{
+      const v=JSON.parse(await f.text());
+      if(!Array.isArray(v))throw new Error("formato");
+      if(!confirm("Importar "+v.length+" demandas? Elas serão ADICIONADAS às que já existem (não importe o mesmo arquivo duas vezes)."))return;
+      let n=0;
+      for(const r of v){const d={};for(const c of CAMPOS_IMP)d[c]=String(r[c]==null?"":r[c]);d.criado=Number(r.criado)||Date.now();await addDoc(COL,d);n++}
+      alert(n+" demandas importadas.");
+    }catch(e){alert("Não foi possível importar: arquivo inválido ou sem permissão.")}
+    finally{$("arq").value=""}
+  };
+}
+</script>
+</body>
+</html>
