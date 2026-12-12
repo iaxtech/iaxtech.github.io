@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
 <title>Controle de Demandas</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14171d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Demandas">
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--tx:#1d2330;--mut:#6b7385;--bd:#dfe3ea;--pri:#0f9d8a;--atd:#3b6fd4;--imp:#d9822b;--red:#c9473d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1e222b;--tx:#e8ebf2;--mut:#9aa3b5;--bd:#2f3542;--pri:#2cc5af;--atd:#6b9bf0;--imp:#f0a458;--red:#ef7b72}}
@@ -83,7 +90,16 @@ dialog input,dialog select,dialog textarea{width:100%}
 .chip.done{opacity:.5;text-decoration:line-through}
 .mais{font-size:11px;color:var(--mut)}
 @media (max-width:600px){.cell{min-height:56px}.chip{height:6px;padding:0;font-size:0;border-left-width:6px}}
-#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:16px;overflow:auto}
+.lmain{flex:1;display:flex;align-items:center;justify-content:center;gap:56px;flex-wrap:wrap}
+.lbrand{text-align:center}
+.lbrand img{display:block;margin:0 auto;width:min(300px,60vw);height:auto;border-radius:28px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.lbrand p{margin:14px 0 0;color:var(--mut);font-size:14px}
+.linstall{text-align:center;padding:14px 0 6px}
+#instalar{background:transparent;border:1px solid var(--pri);color:var(--pri);font-weight:600;padding:10px 20px;border-radius:999px}
+#instalar:hover{background:var(--pri);color:#fff}
+.idica{color:var(--mut);font-size:12px;margin:8px auto 0;min-height:16px;max-width:440px}
+@media (max-width:700px){.lmain{gap:20px}.lbrand img{width:130px;border-radius:20px}}
 #login form{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;width:min(360px,100%);visibility:hidden}
 #login input{width:100%}
 #login p{color:var(--mut);margin:0 0 8px;font-size:13px}
@@ -93,14 +109,20 @@ dialog input,dialog select,dialog textarea{width:100%}
 </style>
 </head>
 <body>
-<div id="login"><form id="lform">
+<div id="login">
+<div class="lmain">
+  <div class="lbrand"><img src="logo.png" alt="IA-XTECH" width="300" height="300"><p>Atendimento e Implantação</p></div>
+  <form id="lform">
   <h1>Controle de Demandas</h1>
   <p>Atendimento e Implantação · entre com seu e-mail e senha</p>
   <label for="lemail">E-mail</label><input id="lemail" type="email" autocomplete="username" required>
   <label for="lsenha">Senha</label><input id="lsenha" type="password" autocomplete="current-password" required>
   <button id="lbtn" type="submit">Entrar</button>
   <div class="lerro" id="lerro"></div>
-</form></div>
+</form>
+</div>
+<div class="linstall"><button id="instalar" type="button">⬇ Instalar app</button><div class="idica" id="idica"></div></div>
+</div>
 <input type="file" id="arq" accept=".json,application/json" style="display:none">
 <div class="wrap">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h1>Controle de Demandas — Atendimento e Implantação</h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="bkp">⬇ Backup</button><button id="imp">⬆ Importar</button><button id="sair">Sair</button><button id="tema"></button></span></div>
@@ -156,6 +178,22 @@ dialog input,dialog select,dialog textarea{width:100%}
   </div>
 </dialog>
 
+<script>
+(function(){
+  var evt=null,btn=document.getElementById("instalar"),dica=document.getElementById("idica");
+  var standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(standalone&&btn)btn.style.display="none";
+  if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();evt=e});
+  window.addEventListener("appinstalled",function(){evt=null;dica.textContent="App instalado! Procure o ícone da IA-XTECH na tela inicial ou na área de trabalho."});
+  btn.addEventListener("click",function(){
+    if(evt){evt.prompt();evt.userChoice.then(function(){evt=null});return}
+    if(ios){dica.textContent="No iPhone/iPad (Safari): toque no botão Compartilhar e depois em “Adicionar à Tela de Início”."}
+    else{dica.textContent="Se a janela de instalação não abrir: no Chrome, clique no menu ⋮ e escolha “Instalar app” (ou “Salvar e compartilhar > Instalar página como app”)."}
+  });
+})();
+</script>
 <script>setTimeout(function(){if(!window.__ok){var f=document.getElementById("lform");if(f){f.style.visibility="visible";document.getElementById("lerro").textContent="Não foi possível carregar o sistema. Verifique a internet e recarregue a página."}}},8000)</script>
 <script type="module">
 import { firebaseConfig } from "./firebase-config.js";
