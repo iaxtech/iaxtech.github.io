@@ -107,6 +107,15 @@ dialog input,dialog select,dialog textarea{width:100%}
 #lbtn:disabled{opacity:.6}
 .lerro{color:var(--red);font-size:13px;margin-top:12px;min-height:18px}
 
+/* ===== tipo Demonstracao e responsaveis ===== */
+:root{--dem:#7c4dd8}:root[data-theme="dark"]{--dem:#a98bf2}
+.card.dem,.ai.dem,.chip.dem{border-left-color:var(--dem)}
+.dots i.dem{background:var(--dem)}
+.resps{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.rchip{padding:6px 14px;border-radius:999px;font-size:13px;cursor:pointer;min-height:34px}
+.rchip.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:600}
+.novoresp{display:flex;gap:6px;margin-top:8px}
+.novoresp input{flex:1;min-width:0}
 /* ===== layout geral do cabecalho ===== */
 html,body{max-width:100%;overflow-x:hidden}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -190,7 +199,7 @@ html,body{max-width:100%;overflow-x:hidden}
     <button class="pri" id="novo">+ Nova demanda</button>
     <span class="seg"><button id="vCal">Calendário</button><button id="vQuadro">Quadro</button></span>
     <input id="busca" placeholder="Buscar cliente ou título">
-    <select id="fTipo"><option value="">Tipo</option><option>Atendimento</option><option>Implantação</option></select>
+    <select id="fTipo"><option value="">Tipo</option><option>Atendimento</option><option>Implantação</option><option>Demonstração</option></select>
     <select id="fResp"><option value="">Responsável</option></select>
   </div>
   <div class="diaBar" id="diaBar">
@@ -214,10 +223,13 @@ html,body{max-width:100%;overflow-x:hidden}
   <label>Cliente</label><input id="cliente">
   <label>Título / o que precisa ser feito</label><input id="titulo">
   <div class="row">
-    <div><label>Tipo</label><select id="tipo"><option>Atendimento</option><option>Implantação</option></select></div>
+    <div><label>Tipo</label><select id="tipo"><option>Atendimento</option><option>Implantação</option><option>Demonstração</option></select></div>
     <div><label>Prioridade</label><select id="prio"><option>Normal</option><option>Alta</option><option>Baixa</option></select></div>
   </div>
-  <label>Responsável</label><input id="resp" list="resps" placeholder="Nome"><datalist id="resps"></datalist>
+  <label>Responsáveis <small style="color:var(--mut)">(toque para marcar mais de um)</small></label>
+  <div class="resps" id="respBox"></div>
+  <div class="novoresp"><input id="novoNome" placeholder="Outro nome..." autocomplete="off"><button type="button" id="addResp">+ Adicionar</button></div>
+  <input id="resp" type="hidden">
   <div class="row">
     <div><label>Início (data)</label><input id="inicio" type="date"></div>
     <div><label>Início (hora)</label><input id="hini" type="time"></div>
@@ -262,6 +274,8 @@ import { getFirestore, collection, addDoc, doc as fsDoc, updateDoc, deleteDoc, o
 const STATUS=["A fazer","Em andamento","Aguardando cliente","Concluído"];
 const $=id=>document.getElementById(id);
 let col=null,items=[],editId=null,loaded=false;
+const EQUIPE=["MAIKO","BRAGA","MAURO"];   // pessoas que sempre aparecem na lista de responsaveis
+const TIPOS=["Atendimento","Implantação","Demonstração"];
 
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function hoje(){return iso(new Date())}
@@ -283,20 +297,37 @@ function periodo(i){
   return fc(a)+(i.hora_ini?" "+i.hora_ini:"")+" → "+fc(b)+(i.hora_fim?" "+i.hora_fim:"");
 }
 
+function respDe(i){return String(i.resp||"").split(",").map(s=>s.trim()).filter(Boolean)}
+function tcls(i){return i.tipo==="Implantação"?"imp":i.tipo==="Demonstração"?"dem":""}
+function equipe(){return [...new Set([...EQUIPE,...items.flatMap(respDe)])].sort((a,b)=>a.localeCompare(b,"pt-BR"))}
+function montaResp(){
+  const sel=new Set(String($("resp").value||"").split(",").map(s=>s.trim()).filter(Boolean));
+  const nomes=[...new Set([...equipe(),...sel])].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  const box=$("respBox");box.innerHTML="";
+  nomes.forEach(n=>{
+    const b=document.createElement("button");b.type="button";b.className="rchip"+(sel.has(n)?" on":"");b.textContent=(sel.has(n)?"✓ ":"")+n;
+    b.onclick=()=>{if(sel.has(n))sel.delete(n);else sel.add(n);$("resp").value=[...sel].join(", ");montaResp()};
+    box.appendChild(b);
+  });
+}
+function addNome(){
+  const v=$("novoNome").value.replace(/,/g," ").trim().toUpperCase();if(!v)return;
+  const sel=new Set(String($("resp").value||"").split(",").map(s=>s.trim()).filter(Boolean));
+  sel.add(v);$("resp").value=[...sel].join(", ");$("novoNome").value="";montaResp();
+}
 function render(){
   const q=$("busca").value.toLowerCase(),ft=$("fTipo").value,fr=$("fResp").value;
-  const list=items.filter(i=>(!ft||i.tipo===ft)&&(!fr||i.resp===fr)&&(!q||((i.cliente||"")+" "+(i.titulo||"")).toLowerCase().includes(q)));
-  const resps=[...new Set(items.map(i=>i.resp).filter(Boolean))].sort();
+  const list=items.filter(i=>(!ft||i.tipo===ft)&&(!fr||respDe(i).includes(fr))&&(!q||((i.cliente||"")+" "+(i.titulo||"")).toLowerCase().includes(q)));
+  const resps=equipe();
   const cur=$("fResp").value;
   $("fResp").innerHTML='<option value="">Responsável</option>';
-  $("resps").innerHTML="";
-  resps.forEach(r=>{const o=document.createElement("option");o.value=o.textContent=r;$("fResp").appendChild(o);const p=document.createElement("option");p.value=r;$("resps").appendChild(p)});
+    resps.forEach(r=>{const o=document.createElement("option");o.value=o.textContent=r;$("fResp").appendChild(o)});
   $("fResp").value=cur;
 
   const abertas=items.filter(i=>i.status!=="Concluído");
   const atrasadas=abertas.filter(i=>i.prazo&&i.prazo<hoje()).length;
   $("stats").innerHTML="";
-  [["Em aberto",abertas.length],["Atendimento",abertas.filter(i=>i.tipo==="Atendimento").length],["Implantação",abertas.filter(i=>i.tipo==="Implantação").length],["Atrasadas",atrasadas],["Concluídos",items.length-abertas.length]].forEach(([l,v])=>{
+  [["Em aberto",abertas.length],["Atendimento",abertas.filter(i=>i.tipo==="Atendimento").length],["Implantação",abertas.filter(i=>i.tipo==="Implantação").length],["Demonstração",abertas.filter(i=>i.tipo==="Demonstração").length],["Atrasadas",atrasadas],["Concluídos",items.length-abertas.length]].forEach(([l,v])=>{
     const d=document.createElement("div");d.className="stat";
     const b=document.createElement("b");b.textContent=v;const s=document.createElement("span");s.textContent=l;
     d.append(b,s);d.onclick=()=>listaStat(l);$("stats").appendChild(d)});
@@ -308,7 +339,7 @@ function render(){
     const n=list.filter(i=>i.status===st);
     h.textContent=st+" ("+n.length+")";c.appendChild(h);
     n.sort((a,b)=>(a.prazo||"9999").localeCompare(b.prazo||"9999")).forEach(i=>{
-      const k=document.createElement("div");k.className="card"+(i.tipo==="Implantação"?" imp":"");
+      const k=document.createElement("div");k.className="card"+(tcls(i)?" "+tcls(i):"");
       const t=document.createElement("div");t.className="t";t.textContent=i.titulo||"(sem título)";
       const cl=document.createElement("div");cl.className="c";cl.textContent=i.cliente||"";
       k.append(t,cl);
@@ -341,14 +372,14 @@ let vista="cal",dia=hoje();
 function listaStat(l){
   const hj=hoje();
   let arr=items.filter(i=>l==="Concluídos"?i.status==="Concluído":i.status!=="Concluído");
-  if(l==="Atendimento"||l==="Implantação")arr=arr.filter(i=>i.tipo===l);
+  if(TIPOS.includes(l))arr=arr.filter(i=>i.tipo===l);
   if(l==="Atrasadas")arr=arr.filter(i=>i.prazo&&i.prazo<hj);
   arr.sort((a,b)=>(a.prazo||"9999").localeCompare(b.prazo||"9999"));
   $("lTitulo").textContent=(l==="Em aberto"?"Demandas em aberto":l==="Atrasadas"?"Atrasadas":l==="Concluídos"?"Concluídas":l+" em aberto")+" ("+arr.length+")";
   const box=$("lItens");box.innerHTML="";
   if(!arr.length){const v=document.createElement("div");v.className="vazio";v.textContent="Nenhuma demanda aqui.";box.appendChild(v)}
   arr.forEach(i=>{
-    const r=document.createElement("div");r.className="ai"+(i.tipo==="Implantação"?" imp":"");
+    const r=document.createElement("div");r.className="ai"+(tcls(i)?" "+tcls(i):"");
     const tx=document.createElement("div");tx.className="tx";
     tx.onclick=()=>{$("dlgLista").close();abrir(i)};
     const t=document.createElement("div");t.className="t";t.textContent=i.titulo||"(sem título)";
@@ -385,10 +416,10 @@ function renderCal(list){
     const c=document.createElement("div");c.className="cell"+(ds===hoje()?" hj":"")+(ds===dia?" sel":"");
     c.onclick=()=>{dia=ds;render();if(window.innerWidth<=800)setTimeout(()=>$("agenda").scrollIntoView({behavior:"smooth",block:"start"}),60)};
     const n=document.createElement("div");n.className="n";n.textContent=d;c.appendChild(n);
-    arr.slice(0,3).forEach(i=>{const p=document.createElement("div");p.className="chip"+(i.tipo==="Implantação"?" imp":"")+(diaFeito(i,ds)?" done":"");p.textContent=(multi(i)?"↔ ":"")+(i.hora_ini?i.hora_ini+" ":"")+(i.cliente||i.titulo||"");c.appendChild(p)});
+    arr.slice(0,3).forEach(i=>{const p=document.createElement("div");p.className="chip"+(tcls(i)?" "+tcls(i):"")+(diaFeito(i,ds)?" done":"");p.textContent=(multi(i)?"↔ ":"")+(i.hora_ini?i.hora_ini+" ":"")+(i.cliente||i.titulo||"");c.appendChild(p)});
     if(arr.length>3){const mo=document.createElement("div");mo.className="mais";mo.textContent="+"+(arr.length-3)+" mais";c.appendChild(mo)}
     const dt=document.createElement("div");dt.className="dots";
-    arr.slice(0,6).forEach(i=>{const e=document.createElement("i");e.className=(i.tipo==="Implantação"?"imp":"")+(diaFeito(i,ds)?" done":"");dt.appendChild(e)});
+    arr.slice(0,6).forEach(i=>{const e=document.createElement("i");e.className=tcls(i)+(diaFeito(i,ds)?" done":"");dt.appendChild(e)});
     if(arr.length>6){const m=document.createElement("b");m.textContent="+"+(arr.length-6);dt.appendChild(m)}
     c.appendChild(dt);
     g.appendChild(c)}
@@ -412,7 +443,7 @@ function renderAgenda(list){
     const h=document.createElement("h2");h.textContent=nome+" ("+arr.length+")";if(late)h.className="late";box.appendChild(h);
     if(!arr.length){const v=document.createElement("div");v.className="vazio";v.textContent="Nada agendado para este dia.";box.appendChild(v);return}
     arr.sort((a,b)=>(feito(a)-feito(b))||(a.hora_ini||"99").localeCompare(b.hora_ini||"99")).forEach(i=>{
-      const r=document.createElement("div");r.className="ai"+(i.tipo==="Implantação"?" imp":"")+(feito(i)?" done":"");
+      const r=document.createElement("div");r.className="ai"+(tcls(i)?" "+tcls(i):"")+(feito(i)?" done":"");
       const cb=document.createElement("input");cb.type="checkbox";cb.checked=feito(i);
       cb.onchange=async()=>{
         if(!col)return;
@@ -443,6 +474,7 @@ function abrir(i){
   $("cliente").value=i?.cliente||"";$("titulo").value=i?.titulo||"";
   $("tipo").value=i?.tipo||"Atendimento";$("prio").value=i?.prio||"Normal";
   $("resp").value=i?.resp||"";
+  $("novoNome").value="";montaResp();
   const dpad=(vista!=="quadro"?dia:"");
   $("prazo").value=i?(i.prazo||""):dpad;
   $("inicio").value=i?(i.inicio||i.prazo||""):dpad;
@@ -476,6 +508,8 @@ $("del").onclick=async()=>{
 };
 $("dlg").addEventListener("close",()=>{$("del").dataset.ok="";$("del").textContent="Excluir"});
 ["busca","fTipo","fResp"].forEach(id=>$(id).addEventListener("input",render));
+$("addResp").onclick=addNome;
+$("novoNome").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addNome()}});
 
 $("vCal").onclick=()=>{vista="cal";mes=dia.slice(0,7);render()};
 $("vQuadro").onclick=()=>{vista="quadro";render()};
