@@ -1,7 +1,7 @@
 {
-  "name": "IA-XTECH Controle de Demandas",
-  "short_name": "Demandas",
-  "description": "Controle de demandas de atendimento e implantação da IA-XTECH",
+  "name": "IA-XTECH Agenda",
+  "short_name": "Agenda",
+  "description": "Agenda de atendimento e implantação da IA-XTECH",
   "id": "./",
   "start_url": "./",
   "scope": "./",

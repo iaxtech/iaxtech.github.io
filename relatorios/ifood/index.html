@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conferência sistema x iFood</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--ink:#1d2a2f;--mute:#5d6b70;--paper:#f5f6f3;--card:#fff;--line:#d8ddd8;--teal:#0f6b6b;--ok:#1f7a4d;--okbg:#e3f2e9;--bad:#b3261e;--badbg:#fbe7e5;--warn:#9a5b00;--warnbg:#fdf0d8;--gray:#e8ebe8;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Public Sans",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:24px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 22px}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.drop{display:block;position:relative;background:var(--card);border:2px dashed var(--line);border-radius:10px;padding:18px 122px 18px 18px;min-height:112px;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop:focus-within{border-color:var(--teal)}
+.drop.over{border-color:var(--teal);background:#eef6f5}
+.drop.done{border-style:solid;border-color:var(--ok)}
+.drop.err{border-color:var(--bad)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop b{display:block;font-size:16px}
+.drop span{display:block;color:var(--mute);font-size:13px;margin-top:2px}.drop .guide{line-height:1.45;margin-top:8px;color:var(--ink)}.drop .guide b{display:inline;font-size:13px;color:var(--teal)}
+.drop .st{margin-top:10px;font-size:13px;color:var(--ink);word-break:break-all}
+.drop-logo{position:absolute;right:20px;bottom:14px;top:auto;width:78px;height:78px;object-fit:contain}
+.drop-logo.cloudfy{width:155px;height:auto}
+.drop.err .st{color:var(--bad)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:22px 0 14px}
+.bar label{font-size:13px;color:var(--mute)}
+select,input[type=search]{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+input[type=search]{min-width:200px}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.k{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;padding:12px 14px}
+.k b{display:block;font-size:26px;line-height:1.1}
+.k span{font-size:13px;color:var(--mute)}
+.k.ok{border-left-color:var(--ok)}.k.bad{border-left-color:var(--bad)}
+.tot{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px 28px;font-size:14px}
+.tot b{font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.tabs button{font:inherit;border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:7px;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button:focus-visible,.exp:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.exp{margin-left:auto;font:inherit;border:1px solid var(--teal);color:var(--teal);background:#fff;padding:7px 14px;border-radius:7px;cursor:pointer}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+th{background:#eef0ed;font-weight:500;color:var(--mute);position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.bd{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:500;margin:1px 3px 1px 0}
+.bd.ok{background:var(--okbg);color:var(--ok)}.bd.bad{background:var(--badbg);color:var(--bad)}.bd.warn{background:var(--warnbg);color:var(--warn)}.bd.g{background:var(--gray);color:var(--mute)}
+.neg{color:var(--bad);font-weight:700}
+.empty{padding:34px;text-align:center;color:var(--mute)}
+@media(max-width:700px){.zones{grid-template-columns:1fr}.sum{grid-template-columns:1fr 1fr}.exp{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Conferência Sistema Cloudfy x iFood</h1>
+<p class="sub">Envie o relatório do sistema e o extrato do iFood. Os arquivos são lidos no seu navegador e não saem do computador.</p>
+
+<div class="zones">
+  <label class="drop" data-k="sis" tabindex="-1">
+    <input type="file" accept=".xlsx,.xls,.csv">
+    <img class="drop-logo cloudfy" src="../../assets/img/cloudfy-logo.svg" alt="CloudFy">
+    <b>1. Relatório do sistema</b>
+    <span class="guide"><b>Como gerar:</b> Delivery/Encomendas → Relatórios → Relatório de canais de venda.<br>Configure o período, selecione <b>Delivery - Analítico</b> e escolha a filial correta em <b>Filiais</b>, se houver mais de uma empresa no banco de dados.<br>No final, clique em <b>Excel (XLS)</b>.<br><b>Obs.:</b> confira sempre a filial antes de exportar.</span>
+    <div class="st">Clique ou arraste o arquivo aqui</div>
+  </label>
+  <label class="drop" data-k="ifo">
+    <input type="file" accept=".xlsx,.xls,.csv">
+    <img class="drop-logo" src="../../assets/img/ifood-logo.png" alt="iFood">
+    <b>2. Extrato do iFood</b>
+    <span>Extrato com ID curto do pedido (.xlsx)</span>
+    <div class="st">Clique ou arraste o arquivo aqui</div>
+  </label>
+</div>
+
+<div id="out"></div>
+</main>
+
+<script>
+const S={sis:null,ifo:null,fil:'',userFil:false,tab:'div',q:''};
+let ROWS=[];
+const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const nid=v=>String(v==null?'':v).replace(/\D/g,'').replace(/^0+/,'');
+const num=v=>{if(typeof v==='number')return v;let s=String(v==null?'':v).replace(/[R$\s]/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?null:n};
+const tipo=v=>{const t=norm(v);if(!t)return'';return t.includes('entrega')?'Entrega':'Retirada'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brl=v=>v==null?'—':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const r2=v=>Math.round(v*100)/100;
+
+async function load(file,kind){
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+  const need=kind==='sis'?['nrdopedido','totaldepedido']:['idcurtodopedido','valordositens'];
+  let h=-1;
+  for(let i=0;i<Math.min(rows.length,15);i++){const n=rows[i].map(norm);if(need.every(k=>n.some(x=>x.includes(k)))){h=i;break}}
+  if(h<0)throw new Error(kind==='sis'?'Não achei as colunas "Nr. do Pedido" e "Total de pedido". Este é o arquivo do sistema?':'Não achei as colunas "ID CURTO DO PEDIDO" e "VALOR DOS ITENS". Este é o extrato do iFood?');
+  const hd=rows[h].map(norm),c=k=>hd.findIndex(x=>x.includes(k));
+  const m=kind==='sis'
+    ?{id:c('nrdopedido'),val:c('totaldepedido'),cli:c('cliente'),fil:c('filial'),tipo:c('modode')}
+    :{id:c('idcurtodopedido'),val:c('valordositens'),tipo:c('tipodeentrega'),hora:c('dataehora')};
+  const get=(r,i)=>i>=0?r[i]:'';
+  return rows.slice(h+1).filter(r=>nid(r[m.id])!=='').map(r=>({
+    id:nid(r[m.id]),val:num(r[m.val]),cli:String(get(r,m.cli)),fil:String(get(r,m.fil)),
+    tipo:tipo(get(r,m.tipo)),hora:String(get(r,m.hora))
+  }));
+}
+
+function group(a){const m=new Map();a.forEach(r=>{if(!m.has(r.id))m.set(r.id,[]);m.get(r.id).push(r)});return m}
+
+function autoFilial(){
+  const fils=[...new Set(S.sis.map(r=>r.fil).filter(Boolean))];
+  if(fils.length<2){S.fil='';return}
+  const ids=new Set(S.ifo.map(r=>r.id));let best='',bn=0;
+  fils.forEach(f=>{const n=S.sis.filter(r=>r.fil===f&&ids.has(r.id)).length;if(n>bn){bn=n;best=f}});
+  S.fil=best;
+}
+
+function compute(){
+  const sis=S.sis.filter(r=>!S.fil||r.fil===S.fil);
+  const gs=group(sis),gi=group(S.ifo);
+  const ids=[...new Set([...gs.keys(),...gi.keys()])].sort((a,b)=>a-b);
+  ROWS=ids.map(id=>{
+    const a=gs.get(id),b=gi.get(id),x=a&&a[0],y=b&&b[0],is=[];
+    if(!x)is.push(['bad','Só no iFood']);
+    else if(!y)is.push(['bad','Só no sistema']);
+    else{
+      if(Math.abs((x.val||0)-(y.val||0))>0.005)is.push(['bad','Valor diferente']);
+      if(x.tipo&&y.tipo&&x.tipo!==y.tipo)is.push(['warn','Tipo de entrega diferente']);
+    }
+    if((a&&a.length>1)||(b&&b.length>1))is.push(['warn','Número repetido']);
+    return{id,cli:x?x.cli:'',hora:y?y.hora:'',vs:x?x.val:null,vi:y?y.val:null,ts:x?x.tipo:'',ti:y?y.tipo:'',is};
+  });
+}
+
+function view(){
+  const q=norm(S.q);
+  return ROWS.filter(r=>(S.tab==='all'||(S.tab==='div')===(r.is.length>0))&&(!q||norm(r.id+r.cli).includes(q)));
+}
+
+function render(){
+  const out=document.getElementById('out');
+  if(!S.sis||!S.ifo){out.innerHTML='<div class="empty">Envie as duas planilhas para ver a comparação.</div>';return}
+  compute();
+  const nd=ROWS.filter(r=>r.is.length).length,nok=ROWS.length-nd;
+  const nsis=ROWS.filter(r=>r.vs!=null||r.ts!==''||r.cli!=='').length;
+  const sS=r2(ROWS.reduce((t,r)=>t+(r.vs||0),0)),sI=r2(ROWS.reduce((t,r)=>t+(r.vi||0),0));
+  const fils=[...new Set(S.sis.map(r=>r.fil).filter(Boolean))];
+  const filSel=fils.length>1?`<label>Filial do sistema <select id="fil"><option value="">Todas</option>${fils.map(f=>`<option ${f===S.fil?'selected':''}>${esc(f)}</option>`).join('')}</select></label>`:'';
+  const v=view();
+  const body=v.length?v.map(r=>{
+    const d=r.vs!=null&&r.vi!=null?r2(r.vs-r.vi):null;
+    const bds=r.is.length?r.is.map(i=>`<span class="bd ${i[0]}">${i[1]}${i[1]==='Tipo de entrega diferente'?` (${r.ts} x ${r.ti})`:''}</span>`).join(''):'<span class="bd ok">Confere</span>';
+    return`<tr><td>${esc(r.id)}</td><td>${esc(r.cli)||'—'}</td><td>${esc(r.hora)||'—'}</td><td class="n">${brl(r.vs)}</td><td class="n">${brl(r.vi)}</td><td class="n ${d?'neg':''}">${d==null?'—':brl(d)}</td><td>${bds}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${S.tab==='div'&&!S.q?'Nenhuma divergência encontrada.':'Nenhum pedido nesta lista.'}</td></tr>`;
+  out.innerHTML=`
+  <div class="bar">${filSel}<label>Buscar <input type="search" id="q" placeholder="Nº do pedido ou cliente" value="${esc(S.q)}"></label></div>
+  <div class="sum">
+    <div class="k"><b>${S.sis.filter(r=>!S.fil||r.fil===S.fil).length}</b><span>pedidos no sistema</span></div>
+    <div class="k"><b>${S.ifo.length}</b><span>pedidos no iFood</span></div>
+    <div class="k ok"><b>${nok}</b><span>conferem</span></div>
+    <div class="k ${nd?'bad':'ok'}"><b>${nd}</b><span>com divergência</span></div>
+  </div>
+  <div class="tot"><span>Total sistema: <b>${brl(sS)}</b></span><span>Total iFood (valor dos itens): <b>${brl(sI)}</b></span><span>Diferença: <b class="${r2(sS-sI)?'neg':''}">${brl(r2(sS-sI))}</b></span></div>
+  <div class="tabs">
+    <button data-t="div" class="${S.tab==='div'?'on':''}">Divergências (${nd})</button>
+    <button data-t="ok" class="${S.tab==='ok'?'on':''}">Conferem (${nok})</button>
+    <button data-t="all" class="${S.tab==='all'?'on':''}">Todos (${ROWS.length})</button>
+    <button class="exp" id="exp">Baixar lista (CSV)</button>
+  </div>
+  <div class="wrap"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Data e hora</th><th class="n">Sistema</th><th class="n">iFood</th><th class="n">Diferença</th><th>Situação</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  const f=document.getElementById('fil');if(f)f.onchange=()=>{S.fil=f.value;S.userFil=true;render()};
+  const q=document.getElementById('q');q.oninput=()=>{S.q=q.value;const p=q.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)};
+  out.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
+  document.getElementById('exp').onclick=exportCsv;
+}
+
+function exportCsv(){
+  const L=[['Pedido','Cliente','Data e hora','Sistema','iFood','Diferença','Situação']];
+  view().forEach(r=>{const d=r.vs!=null&&r.vi!=null?r2(r.vs-r.vi):'';
+    L.push([r.id,r.cli,r.hora,r.vs==null?'':String(r.vs).replace('.',','),r.vi==null?'':String(r.vi).replace('.',','),d===''?'':String(d).replace('.',','),r.is.length?r.is.map(i=>i[1]).join(' / '):'Confere']);});
+  const csv='\ufeff'+L.map(l=>l.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='conferencia_'+S.tab+'.csv';a.click();
+}
+
+async function take(k,file,zone){
+  const st=zone.querySelector('.st');zone.classList.remove('done','err');st.textContent='Lendo…';
+  try{
+    const data=await load(file,k);
+    S[k]=data;zone.classList.add('done');st.textContent=file.name+' — '+data.length+' pedidos';
+    if(S.sis&&S.ifo&&!S.userFil)autoFilial();
+    S.tab='div';render();
+  }catch(e){S[k]=null;zone.classList.add('err');st.textContent=e.message||'Não consegui ler este arquivo.';render()}
+}
+
+document.querySelectorAll('.drop').forEach(z=>{
+  const k=z.dataset.k,inp=z.querySelector('input');
+  inp.onchange=()=>{if(inp.files[0])take(k,inp.files[0],z)};
+  ['dragenter','dragover'].forEach(e=>z.addEventListener(e,ev=>{ev.preventDefault();z.classList.add('over')}));
+  ['dragleave','drop'].forEach(e=>z.addEventListener(e,ev=>{ev.preventDefault();z.classList.remove('over')}));
+  z.addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f)take(k,f,z)});
+});
+render();
+</script>
+</body>
+</html>
