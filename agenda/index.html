@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Agenda</title>
+<title>Controle de Demandas</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#14171d">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Agenda">
+<meta name="apple-mobile-web-app-title" content="Demandas">
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--tx:#1d2330;--mut:#6b7385;--bd:#dfe3ea;--pri:#0f9d8a;--atd:#3b6fd4;--imp:#d9822b;--red:#c9473d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1e222b;--tx:#e8ebf2;--mut:#9aa3b5;--bd:#2f3542;--pri:#2cc5af;--atd:#6b9bf0;--imp:#f0a458;--red:#ef7b72}}
@@ -116,6 +116,13 @@ dialog input,dialog select,dialog textarea{width:100%}
 .rchip.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:600}
 .novoresp{display:flex;gap:6px;margin-top:8px}
 .novoresp input{flex:1;min-width:0}
+/* ===== botao copiar ===== */
+.ai,.card{position:relative}
+.cpy{position:absolute;top:8px;right:8px;width:32px;height:32px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--mut);background:var(--bg);z-index:2}
+.cpy:hover,.cpy:focus-visible{color:#fff;background:var(--pri);border-color:var(--pri)}
+.cpy svg{width:17px;height:17px;display:block;pointer-events:none}
+.ai .tx,.card .t{padding-right:40px}
+.copiaAviso{display:none;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--pri);color:var(--tx);font-size:13px}
 /* ===== layout geral do cabecalho ===== */
 html,body{max-width:100%;overflow-x:hidden}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -161,6 +168,7 @@ html,body{max-width:100%;overflow-x:hidden}
   .voltar{display:inline-block;margin:10px 0 0;padding:6px 12px;font-size:13px;min-height:34px}
   .ag h2{margin:12px 2px 8px}
   .ai{padding:12px}
+  .cpy{width:38px;height:38px;top:8px;right:8px}
   .ai input[type=checkbox]{width:26px;height:26px}
   .board{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px}
   .col{flex:0 0 84%;scroll-snap-align:start}
@@ -177,7 +185,7 @@ html,body{max-width:100%;overflow-x:hidden}
 <div class="lmain">
   <div class="lbrand"><img src="logo.png" alt="IA-XTECH" width="300" height="300"><p>Atendimento e Implantação</p></div>
   <form id="lform">
-  <h1>Agenda</h1>
+  <h1>Controle de Demandas</h1>
   <p>Atendimento e Implantação · entre com seu e-mail e senha</p>
   <label for="lemail">E-mail</label><input id="lemail" type="email" autocomplete="username" required>
   <label for="lsenha">Senha</label><input id="lsenha" type="password" autocomplete="current-password" required>
@@ -188,15 +196,15 @@ html,body{max-width:100%;overflow-x:hidden}
 <div class="linstall"><button id="instalar" type="button">⬇ Instalar app</button><div class="idica" id="idica"></div></div>
 </div>
 <input type="file" id="arq" accept=".json,application/json" style="display:none">
-<button id="fab" type="button" aria-label="Nova atividade">+</button>
+<button id="fab" type="button" aria-label="Nova demanda">+</button>
 <div class="wrap">
-  <div class="hdr"><h1><span class="t-long">Agenda — Atendimento e Implantação</span><span class="t-short">Agenda</span></h1>
+  <div class="hdr"><h1><span class="t-long">Controle de Demandas — Atendimento e Implantação</span><span class="t-short">Controle de Demandas</span></h1>
   <button id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">☰</button>
   <div class="grp" id="grp"><button id="bkp">⬇ Backup</button><button id="imp">⬆ Importar</button><button id="tema"></button><button id="sair">Sair</button></div></div>
   
   <div class="topo"><div class="stats" id="stats"></div><div class="acoes" id="acoes"></div></div>
   <div class="bar">
-    <button class="pri" id="novo">+ Nova atividade</button>
+    <button class="pri" id="novo">+ Nova demanda</button>
     <span class="seg"><button id="vCal">Calendário</button><button id="vQuadro">Quadro</button></span>
     <input id="busca" placeholder="Buscar cliente ou título">
     <select id="fTipo"><option value="">Tipo</option><option>Atendimento</option><option>Implantação</option><option>Demonstração</option></select>
@@ -219,7 +227,8 @@ html,body{max-width:100%;overflow-x:hidden}
 </dialog>
 
 <dialog id="dlg">
-  <b id="dTitulo">Nova atividade</b>
+  <b id="dTitulo">Nova demanda</b>
+  <div class="copiaAviso" id="copiaAviso">Cópia pronta: <b>mude a data de início</b> (a data final acompanha) e clique em Salvar.</div>
   <label>Cliente</label><input id="cliente">
   <label>Título / o que precisa ser feito</label><input id="titulo">
   <div class="row">
@@ -315,6 +324,15 @@ function addNome(){
   const sel=new Set(String($("resp").value||"").split(",").map(s=>s.trim()).filter(Boolean));
   sel.add(v);$("resp").value=[...sel].join(", ");$("novoNome").value="";montaResp();
 }
+const ICO_COPIAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+function btnCopiar(i,antes){
+  const b=document.createElement("button");b.type="button";b.className="cpy";b.title="Copiar esta demanda";b.setAttribute("aria-label","Copiar esta demanda");
+  b.innerHTML=ICO_COPIAR;
+  b.onclick=ev=>{ev.stopPropagation();if(antes)antes();abrir(i,true)};
+  return b;
+}
+let copiando=false,copiaBase=null;
+function difDias(a,b){return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000)}
 function render(){
   const q=$("busca").value.toLowerCase(),ft=$("fTipo").value,fr=$("fResp").value;
   const list=items.filter(i=>(!ft||i.tipo===ft)&&(!fr||respDe(i).includes(fr))&&(!q||((i.cliente||"")+" "+(i.titulo||"")).toLowerCase().includes(q)));
@@ -347,6 +365,7 @@ function render(){
       tags.forEach(([x,cls])=>{if(!x)return;const s=document.createElement("span");s.className="tag "+(cls||"");s.textContent=x;k.appendChild(s)});
       if(iniDe(i)){const s=document.createElement("div");s.className="c"+(i.status!=="Concluído"&&fimDe(i)<hoje()?" late":"");s.style.marginTop="6px";s.textContent=periodo(i);k.appendChild(s)}
       k.onclick=()=>abrir(i);
+      k.appendChild(btnCopiar(i));
       c.appendChild(k)});
     $("board").appendChild(c)});
   $("agenda").style.display=vista==="quadro"?"none":"";
@@ -375,9 +394,9 @@ function listaStat(l){
   if(TIPOS.includes(l))arr=arr.filter(i=>i.tipo===l);
   if(l==="Atrasadas")arr=arr.filter(i=>i.prazo&&i.prazo<hj);
   arr.sort((a,b)=>(a.prazo||"9999").localeCompare(b.prazo||"9999"));
-  $("lTitulo").textContent=(l==="Em aberto"?"Atividades em aberto":l==="Atrasadas"?"Atrasadas":l==="Concluídos"?"Concluídas":l+" em aberto")+" ("+arr.length+")";
+  $("lTitulo").textContent=(l==="Em aberto"?"Demandas em aberto":l==="Atrasadas"?"Atrasadas":l==="Concluídos"?"Concluídas":l+" em aberto")+" ("+arr.length+")";
   const box=$("lItens");box.innerHTML="";
-  if(!arr.length){const v=document.createElement("div");v.className="vazio";v.textContent="Nenhuma atividade aqui.";box.appendChild(v)}
+  if(!arr.length){const v=document.createElement("div");v.className="vazio";v.textContent="Nenhuma demanda aqui.";box.appendChild(v)}
   arr.forEach(i=>{
     const r=document.createElement("div");r.className="ai"+(tcls(i)?" "+tcls(i):"");
     const tx=document.createElement("div");tx.className="tx";
@@ -387,7 +406,7 @@ function listaStat(l){
     tx.append(t,c);
     const atras=i.prazo&&i.prazo<hj;
     [i.tipo,i.status,i.resp?"👤 "+i.resp:"",periodo(i)||"Sem prazo"].forEach((x,k)=>{if(!x)return;const s=document.createElement("span");s.className="tag"+(k===3&&atras?" alta":"");s.textContent=x;tx.appendChild(s)});
-    r.appendChild(tx);box.appendChild(r)});
+    r.append(tx,btnCopiar(i,()=>$("dlgLista").close()));box.appendChild(r)});
   $("dlgLista").showModal();
 }
 $("lFechar").onclick=()=>$("dlgLista").close();
@@ -436,7 +455,7 @@ function renderAgenda(list){
   $("dPick").value=dia;
   const secs=[];
   if(eHoje&&vista==="agenda")secs.push(["Atrasadas",list.filter(i=>aberta(i)&&i.prazo&&i.prazo<dia),true]);
-  secs.push([vista==="cal"?"Agenda de "+fmt(dia):"Para este dia",list.filter(i=>ocorre(i,dia)),false]);
+  secs.push([vista==="cal"?"Demandas de "+fmt(dia):"Para este dia",list.filter(i=>ocorre(i,dia)),false]);
   if(eHoje&&vista==="agenda")secs.push(["Sem prazo definido",list.filter(i=>aberta(i)&&!i.prazo),false]);
   secs.forEach(([nome,arr,late])=>{
     if(late&&!arr.length)return;
@@ -464,13 +483,15 @@ function renderAgenda(list){
       tx.append(t,c);
       [horas(i)?"🕐 "+horas(i):"",multi(i)?"Dia "+(diasDe(i).indexOf(dia)+1)+" de "+diasDe(i).length:"",multi(i)?periodo(i):"",i.tipo,i.status!=="Concluído"?i.status:"",i.resp?"👤 "+i.resp:"",i.prio==="Alta"?"Prioridade Alta":"",nome==="Atrasadas"?"Prazo "+fmt(i.prazo):""].forEach(x=>{if(!x)return;const s=document.createElement("span");s.className="tag"+(x==="Prioridade Alta"||nome==="Atrasadas"&&x.startsWith("Prazo")?" alta":"");s.textContent=x;tx.appendChild(s)});
       if(i.obs){const o=document.createElement("div");o.className="c";o.style.marginTop="6px";o.textContent=i.obs.length>140?i.obs.slice(0,140)+"…":i.obs;tx.appendChild(o)}
-      r.append(cb,tx);box.appendChild(r)});
+      r.append(cb,tx,btnCopiar(i));box.appendChild(r)});
   });
 }
 
-function abrir(i){
-  editId=i?i.id:null;
-  $("dTitulo").textContent=i?"Editar atividade":"Nova atividade";
+function abrir(i,copia){
+  copiando=!!(i&&copia);copiaBase=null;
+  editId=(i&&!copia)?i.id:null;
+  $("dTitulo").textContent=copiando?"Copiar demanda":i?"Editar demanda":"Nova demanda";
+  $("copiaAviso").style.display=copiando?"block":"none";
   $("cliente").value=i?.cliente||"";$("titulo").value=i?.titulo||"";
   $("tipo").value=i?.tipo||"Atendimento";$("prio").value=i?.prio||"Normal";
   $("resp").value=i?.resp||"";
@@ -479,13 +500,27 @@ function abrir(i){
   $("prazo").value=i?(i.prazo||""):dpad;
   $("inicio").value=i?(i.inicio||i.prazo||""):dpad;
   $("hini").value=i?.hora_ini||"";$("hfim").value=i?.hora_fim||"";
-  $("status").value=i?.status||"A fazer";$("obs").value=i?.obs||"";
-  $("del").style.display=i?"":"none";
+  $("status").value=copiando?"A fazer":(i?.status||"A fazer");$("obs").value=i?.obs||"";
+  $("del").style.display=(i&&!copiando)?"":"none";
+  iniAnterior=$("inicio").value;
   $("dlg").showModal();
+  if(copiando){try{$("inicio").focus()}catch(e){}}
 }
 
 $("novo").onclick=()=>abrir(null);
 $("cancel").onclick=()=>$("dlg").close();
+// ao mudar a data de INICIO, a data FINAL acompanha (mantem a mesma duracao)
+let iniAnterior="";
+function acompanhaFim(){
+  const novo=$("inicio").value;
+  if(!novo||novo===iniAnterior)return;
+  const fim=$("prazo").value;
+  if(fim&&iniAnterior)$("prazo").value=somaDias(fim,difDias(iniAnterior,novo));
+  else $("prazo").value=novo;
+  iniAnterior=novo;
+}
+$("inicio").addEventListener("input",acompanhaFim);
+$("inicio").addEventListener("change",acompanhaFim);
 $("save").onclick=async()=>{
   if(!col){$("msg").textContent="Salvamento indisponível: abra pelo link do Claude, logado.";$("dlg").close();return}
   const data={cliente:$("cliente").value.trim(),titulo:$("titulo").value.trim(),tipo:$("tipo").value,prio:$("prio").value,resp:$("resp").value.trim(),prazo:$("prazo").value,inicio:$("inicio").value,hora_ini:$("hini").value,hora_fim:$("hfim").value,status:$("status").value,obs:$("obs").value,atualizado:Date.now()};
@@ -497,6 +532,7 @@ $("save").onclick=async()=>{
   try{
     if(editId)await col.doc(editId).update(data);
     else{data.criado=Date.now();await col.add(data)}
+    if(copiando&&data.inicio){dia=data.inicio;mes=dia.slice(0,7);render()}
     $("dlg").close();
   }catch(e){$("msg").textContent="Não foi possível salvar: "+(e&&e.code||"erro")}
 };
@@ -506,7 +542,7 @@ $("del").onclick=async()=>{
   $("del").dataset.ok="";$("del").textContent="Excluir";
   try{await col.doc(editId).delete();$("dlg").close()}catch(e){$("msg").textContent="Não foi possível excluir."}
 };
-$("dlg").addEventListener("close",()=>{$("del").dataset.ok="";$("del").textContent="Excluir"});
+$("dlg").addEventListener("close",()=>{copiando=false;copiaBase=null;$("copiaAviso").style.display="none";$("del").dataset.ok="";$("del").textContent="Excluir"});
 ["busca","fTipo","fResp"].forEach(id=>$(id).addEventListener("input",render));
 $("addResp").onclick=addNome;
 $("novoNome").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addNome()}});
@@ -553,7 +589,7 @@ if(!CONFIGURADO){
     cancelar=onSnapshot(COL,snap=>{
       items=snap.docs.map(x=>Object.assign({id:x.id},x.data())).sort((a,b)=>(a.criado||0)-(b.criado||0));
       loaded=true;
-      $("msg").textContent=items.length?"":"Nenhuma atividade ainda. Clique em “+ Nova atividade”.";
+      $("msg").textContent=items.length?"":"Nenhuma demanda ainda. Clique em “+ Nova demanda”.";
       render();
     },e=>{
       $("msg").textContent=(e&&e.code==="permission-denied")
@@ -578,7 +614,7 @@ if(!CONFIGURADO){
   $("sair").onclick=()=>signOut(auth);
   $("bkp").onclick=()=>{
     const b=new Blob([JSON.stringify(items.map(r=>{const o=Object.assign({},r);delete o.id;return o}),null,1)],{type:"application/json"});
-    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="backup-agenda-"+hoje()+".json";
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="backup-demandas-"+hoje()+".json";
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   };
   $("imp").onclick=()=>$("arq").click();
@@ -587,10 +623,10 @@ if(!CONFIGURADO){
     try{
       const v=JSON.parse(await f.text());
       if(!Array.isArray(v))throw new Error("formato");
-      if(!confirm("Importar "+v.length+" atividades? Elas serão ADICIONADAS às que já existem (não importe o mesmo arquivo duas vezes)."))return;
+      if(!confirm("Importar "+v.length+" demandas? Elas serão ADICIONADAS às que já existem (não importe o mesmo arquivo duas vezes)."))return;
       let n=0;
       for(const r of v){const d={};for(const c of CAMPOS_IMP)d[c]=String(r[c]==null?"":r[c]);d.criado=Number(r.criado)||Date.now();await addDoc(COL,d);n++}
-      alert(n+" atividades importadas.");
+      alert(n+" demandas importadas.");
     }catch(e){alert("Não foi possível importar: arquivo inválido ou sem permissão.")}
     finally{$("arq").value=""}
   };
