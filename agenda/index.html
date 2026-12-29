@@ -123,6 +123,15 @@ dialog input,dialog select,dialog textarea{width:100%}
 .cpy svg{width:17px;height:17px;display:block;pointer-events:none}
 .ai .tx,.card .t{padding-right:40px}
 .copiaAviso{display:none;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--pri);color:var(--tx);font-size:13px}
+/* ===== whatsapp / equipe ===== */
+.chk{display:flex;align-items:flex-start;gap:10px;margin:12px 0 0;padding:10px;border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-size:14px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin:0}
+.avisoInfo{font-size:12px;color:var(--mut);margin:6px 2px 0;min-height:14px}
+.avisoInfo.warn{color:var(--red)}
+#dlgEquipe .eq{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin-top:8px}
+#dlgEquipe .eq b{font-size:14px}
+#dlgEquipe .nota{font-size:12px;color:var(--mut);margin:8px 0 0}
+#eqMsg{font-size:13px;min-height:18px;margin-top:8px}
 /* ===== layout geral do cabecalho ===== */
 html,body{max-width:100%;overflow-x:hidden}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -200,7 +209,7 @@ html,body{max-width:100%;overflow-x:hidden}
 <div class="wrap">
   <div class="hdr"><h1><span class="t-long">Controle de Demandas — Atendimento e Implantação</span><span class="t-short">Controle de Demandas</span></h1>
   <button id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">☰</button>
-  <div class="grp" id="grp"><button id="bkp">⬇ Backup</button><button id="imp">⬆ Importar</button><button id="tema"></button><button id="sair">Sair</button></div></div>
+  <div class="grp" id="grp"><button id="bkp">⬇ Backup</button><button id="imp">⬆ Importar</button><button id="equipeBtn">👥 Equipe</button><button id="tema"></button><button id="sair">Sair</button></div></div>
   
   <div class="topo"><div class="stats" id="stats"></div><div class="acoes" id="acoes"></div></div>
   <div class="bar">
@@ -221,6 +230,14 @@ html,body{max-width:100%;overflow-x:hidden}
   <div class="msg" id="msg">Carregando...</div>
 </div>
 
+<dialog id="dlgEquipe">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Equipe e WhatsApp</b><button id="eqFechar" type="button">Fechar</button></div>
+  <p class="nota">Informe o WhatsApp com DDD (ex.: 34 99999-0000). É usado para os avisos e lembretes. Fica guardado no sistema, com acesso só para quem entra com login.</p>
+  <div id="eqLista"></div>
+  <div id="eqMsg"></div>
+  <div class="act"><span></span><button class="pri" id="eqSalvar" type="button">Salvar telefones</button></div>
+</dialog>
+
 <dialog id="dlgLista">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="lTitulo"></b><button id="lFechar">Fechar</button></div>
   <div id="lItens" style="margin-top:10px"></div>
@@ -239,6 +256,8 @@ html,body{max-width:100%;overflow-x:hidden}
   <div class="resps" id="respBox"></div>
   <div class="novoresp"><input id="novoNome" placeholder="Outro nome..." autocomplete="off"><button type="button" id="addResp">+ Adicionar</button></div>
   <input id="resp" type="hidden">
+  <label class="chk"><input type="checkbox" id="avisar"><span>📲 Avisar os responsáveis no WhatsApp ao salvar<br><small style="color:var(--mut)">O lembrete 1 hora antes é enviado sozinho para quem tem WhatsApp cadastrado.</small></span></label>
+  <div class="avisoInfo" id="avisoInfo"></div>
   <div class="row">
     <div><label>Início (data)</label><input id="inicio" type="date"></div>
     <div><label>Início (hora)</label><input id="hini" type="time"></div>
@@ -278,7 +297,7 @@ html,body{max-width:100%;overflow-x:hidden}
 import { firebaseConfig } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, doc as fsDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, doc as fsDoc, updateDoc, deleteDoc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const STATUS=["A fazer","Em andamento","Aguardando cliente","Concluído"];
 const $=id=>document.getElementById(id);
@@ -309,6 +328,17 @@ function periodo(i){
 function respDe(i){return String(i.resp||"").split(",").map(s=>s.trim()).filter(Boolean)}
 function tcls(i){return i.tipo==="Implantação"?"imp":i.tipo==="Demonstração"?"dem":""}
 function equipe(){return [...new Set([...EQUIPE,...items.flatMap(respDe)])].sort((a,b)=>a.localeCompare(b,"pt-BR"))}
+let fones={};   // nome (MAIUSCULO) -> telefone, vindo do Firestore (colecao "equipe")
+function foneDe(n){return String(fones[String(n).trim().toUpperCase()]||"")}
+function atualizaAvisoInfo(){
+  const el=$("avisoInfo");if(!el)return;
+  const nomes=String($("resp").value||"").split(",").map(s=>s.trim()).filter(Boolean);
+  const sem=nomes.filter(n=>!foneDe(n));
+  el.className="avisoInfo"+(sem.length?" warn":"");
+  el.textContent=!nomes.length?"Escolha os responsáveis para poder avisar.":
+    sem.length?"Sem WhatsApp cadastrado: "+sem.join(", ")+" (cadastre em 👥 Equipe).":
+    "Vai avisar: "+nomes.join(", ")+".";
+}
 function montaResp(){
   const sel=new Set(String($("resp").value||"").split(",").map(s=>s.trim()).filter(Boolean));
   const nomes=[...new Set([...equipe(),...sel])].sort((a,b)=>a.localeCompare(b,"pt-BR"));
@@ -318,9 +348,10 @@ function montaResp(){
     b.onclick=()=>{if(sel.has(n))sel.delete(n);else sel.add(n);$("resp").value=[...sel].join(", ");montaResp()};
     box.appendChild(b);
   });
+  atualizaAvisoInfo();
 }
 function addNome(){
-  const v=$("novoNome").value.replace(/,/g," ").trim().toUpperCase();if(!v)return;
+  const v=$("novoNome").value.replace(/[,\/]/g," ").replace(/\s+/g," ").trim().toUpperCase();if(!v)return;
   const sel=new Set(String($("resp").value||"").split(",").map(s=>s.trim()).filter(Boolean));
   sel.add(v);$("resp").value=[...sel].join(", ");$("novoNome").value="";montaResp();
 }
@@ -481,7 +512,7 @@ function renderAgenda(list){
       const t=document.createElement("div");t.className="t";t.textContent=i.titulo||"(sem título)";
       const c=document.createElement("div");c.className="c";c.textContent=i.cliente||"";
       tx.append(t,c);
-      [horas(i)?"🕐 "+horas(i):"",multi(i)?"Dia "+(diasDe(i).indexOf(dia)+1)+" de "+diasDe(i).length:"",multi(i)?periodo(i):"",i.tipo,i.status!=="Concluído"?i.status:"",i.resp?"👤 "+i.resp:"",i.prio==="Alta"?"Prioridade Alta":"",nome==="Atrasadas"?"Prazo "+fmt(i.prazo):""].forEach(x=>{if(!x)return;const s=document.createElement("span");s.className="tag"+(x==="Prioridade Alta"||nome==="Atrasadas"&&x.startsWith("Prazo")?" alta":"");s.textContent=x;tx.appendChild(s)});
+      [horas(i)?"🕐 "+horas(i):"",multi(i)?"Dia "+(diasDe(i).indexOf(dia)+1)+" de "+diasDe(i).length:"",multi(i)?periodo(i):"",i.tipo,i.status!=="Concluído"?i.status:"",i.resp?"👤 "+i.resp:"",i.prio==="Alta"?"Prioridade Alta":"",i.avisar==="1"?(i.aviso_ok?"📲 avisado":"📲 aviso pendente"):"",nome==="Atrasadas"?"Prazo "+fmt(i.prazo):""].forEach(x=>{if(!x)return;const s=document.createElement("span");s.className="tag"+(x==="Prioridade Alta"||nome==="Atrasadas"&&x.startsWith("Prazo")?" alta":"");s.textContent=x;tx.appendChild(s)});
       if(i.obs){const o=document.createElement("div");o.className="c";o.style.marginTop="6px";o.textContent=i.obs.length>140?i.obs.slice(0,140)+"…":i.obs;tx.appendChild(o)}
       r.append(cb,tx,btnCopiar(i));box.appendChild(r)});
   });
@@ -500,6 +531,8 @@ function abrir(i,copia){
   $("prazo").value=i?(i.prazo||""):dpad;
   $("inicio").value=i?(i.inicio||i.prazo||""):dpad;
   $("hini").value=i?.hora_ini||"";$("hfim").value=i?.hora_fim||"";
+  $("avisar").checked=!i||copiando;   // novo ou copia: ja marcado; editar: desmarcado
+  atualizaAvisoInfo();
   $("status").value=copiando?"A fazer":(i?.status||"A fazer");$("obs").value=i?.obs||"";
   $("del").style.display=(i&&!copiando)?"":"none";
   iniAnterior=$("inicio").value;
@@ -524,6 +557,7 @@ $("inicio").addEventListener("change",acompanhaFim);
 $("save").onclick=async()=>{
   if(!col){$("msg").textContent="Salvamento indisponível: abra pelo link do Claude, logado.";$("dlg").close();return}
   const data={cliente:$("cliente").value.trim(),titulo:$("titulo").value.trim(),tipo:$("tipo").value,prio:$("prio").value,resp:$("resp").value.trim(),prazo:$("prazo").value,inicio:$("inicio").value,hora_ini:$("hini").value,hora_fim:$("hfim").value,status:$("status").value,obs:$("obs").value,atualizado:Date.now()};
+  if($("avisar").checked){data.avisar="1";data.aviso_ok=""}
   if(!data.titulo&&!data.cliente){return}
   if(data.inicio&&!data.prazo)data.prazo=data.inicio;
   if(data.prazo&&!data.inicio)data.inicio=data.prazo;
@@ -572,7 +606,35 @@ if(!CONFIGURADO){
   const app=initializeApp(firebaseConfig);
   const auth=getAuth(app),db=getFirestore(app);
   const COL=collection(db,"demandas");
-  let cancelar=null;
+  let cancelar=null,cancelarEq=null;
+  const EQ=collection(db,"equipe");
+  const mascara=d=>{d=String(d||"").replace(/\D/g,"");if(d.startsWith("55")&&d.length>11)d=d.slice(2);return d.length>=10?"("+d.slice(0,2)+") "+d.slice(2,d.length-4)+"-"+d.slice(-4):d};
+  function abreEquipe(){
+    const box=$("eqLista");box.innerHTML="";$("eqMsg").textContent="";
+    equipe().forEach(n=>{
+      const row=document.createElement("div");row.className="eq";
+      const l=document.createElement("b");l.textContent=n;
+      const inp=document.createElement("input");inp.type="tel";inp.inputMode="tel";inp.placeholder="(34) 99999-0000";inp.dataset.nome=n;inp.autocomplete="off";inp.value=mascara(foneDe(n));
+      row.append(l,inp);box.appendChild(row);
+    });
+    $("dlgEquipe").showModal();
+  }
+  $("equipeBtn").onclick=abreEquipe;
+  $("eqFechar").onclick=()=>$("dlgEquipe").close();
+  $("eqSalvar").onclick=async()=>{
+    const msg=$("eqMsg");msg.style.color="var(--mut)";msg.textContent="Salvando...";
+    let n=0,ruim=[];
+    try{
+      for(const inp of $("eqLista").querySelectorAll("input")){
+        const nome=inp.dataset.nome,tel=inp.value.replace(/\D/g,"");
+        if(tel&&(tel.length<10||tel.length>13)){ruim.push(nome);continue}
+        if(tel===foneDe(nome).replace(/\D/g,""))continue;
+        await setDoc(fsDoc(db,"equipe",nome.replace(/\//g," ")),{nome,telefone:tel,atualizado:Date.now()});n++;
+      }
+      if(ruim.length){msg.style.color="var(--red)";msg.textContent="Telefone inválido para: "+ruim.join(", ")+". Use DDD + número."}
+      else{msg.style.color="var(--pri)";msg.textContent=n?"Salvo!":"Nada mudou.";}
+    }catch(e){msg.style.color="var(--red)";msg.textContent="Não foi possível salvar (permissão ou internet)."}
+  };
   col={
     async add(d){await addDoc(COL,Object.assign({},d,{criado:Date.now()}))},
     doc(id){return{
@@ -582,10 +644,12 @@ if(!CONFIGURADO){
   };
   onAuthStateChanged(auth,u=>{
     if(cancelar){cancelar();cancelar=null}
-    if(!u){items=[];render();mostraLogin();return}
+    if(cancelarEq){cancelarEq();cancelarEq=null}
+    if(!u){items=[];fones={};render();mostraLogin();return}
     escondeLogin();
     $("sair").textContent="Sair ("+(u.email||"")+")";
     $("msg").textContent="Carregando...";
+    cancelarEq=onSnapshot(EQ,s=>{fones={};s.docs.forEach(x=>{const d=x.data();if(d&&d.nome&&d.telefone)fones[String(d.nome).trim().toUpperCase()]=String(d.telefone)});atualizaAvisoInfo()},()=>{});
     cancelar=onSnapshot(COL,snap=>{
       items=snap.docs.map(x=>Object.assign({id:x.id},x.data())).sort((a,b)=>(a.criado||0)-(b.criado||0));
       loaded=true;
