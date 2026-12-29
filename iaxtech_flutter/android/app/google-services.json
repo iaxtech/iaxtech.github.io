@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "18360958136",
+    "project_id": "ia-xtech-online",
+    "storage_bucket": "ia-xtech-online.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:18360958136:android:bd36099b61fa40ac61084d",
+        "android_client_info": {
+          "package_name": "com.example.iaxtech_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD8C-NS5JbjN5mMn6xu5zR4ZHi2hEC9ICU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
