@@ -1,0 +1,40 @@
+name: Avisos WhatsApp
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "simulacao (nao envia) | teste (envia 1 mensagem) | normal"
+        default: "simulacao"
+      telefone:
+        description: "Telefone para o modo teste (DDD + numero)"
+        required: false
+
+concurrency:
+  group: avisos-whatsapp
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  avisos:
+    if: github.event_name != 'schedule' || vars.AVISOS_ATIVOS == 'sim'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install firebase-admin requests
+      - run: python scripts/avisos_whatsapp.py
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ZAPI_INSTANCE: ${{ secrets.ZAPI_INSTANCE }}
+          ZAPI_TOKEN: ${{ secrets.ZAPI_TOKEN }}
+          ZAPI_CLIENT_TOKEN: ${{ secrets.ZAPI_CLIENT_TOKEN }}
+          MODO: ${{ github.event.inputs.modo || 'normal' }}
+          TELEFONE_TESTE: ${{ github.event.inputs.telefone }}
