@@ -1,29 +1,155 @@
 <!doctype html>
 <html lang="pt-BR" data-theme="dark">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IA-XTECH</title><meta name="theme-color" content="#07110c">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login | IA-XTECH</title>
+<meta name="theme-color" content="#07110c">
+<link rel="icon" type="image/png" href="../assets/img/favicon-48.png">
 <style>
-:root{color-scheme:dark;--bg:#07110c;--card:#101d15;--line:#294235;--tx:#f4fff7;--mut:#9fb3a6;--green:#39f58a;--green2:#25ce70}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0%,#173c26 0,transparent 36%),radial-gradient(circle at 90% 100%,#17351f 0,transparent 35%),var(--bg);color:var(--tx);font-family:Segoe UI,system-ui,sans-serif}
-.page{width:min(1000px,calc(100% - 32px));margin:auto;padding:28px 0 48px}.brand{display:flex;align-items:center;gap:12px;color:var(--green);font-weight:800;letter-spacing:.08em}.brand img{width:42px;height:42px;border-radius:12px;object-fit:cover}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:64px}.back{color:var(--mut);text-decoration:none}.layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}.intro h1{font-size:clamp(36px,6vw,66px);line-height:1.02;margin:18px 0}.intro p{color:var(--mut);font-size:17px;line-height:1.6}.login{background:rgba(16,29,21,.88);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 24px 70px #0006}.login h2{margin:0 0 8px;font-size:24px}.login p{color:var(--mut);margin:0 0 22px}label{display:block;color:var(--mut);font-size:13px;margin:14px 0 6px}input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:#09130d;color:var(--tx);font:inherit;outline:none}input:focus{border-color:var(--green);box-shadow:0 0 0 3px #39f58a1c}button{width:100%;margin-top:20px;padding:13px;border:0;border-radius:10px;background:var(--green);color:#041008;font-weight:800;font:inherit;cursor:pointer}button:disabled{opacity:.6}.error{min-height:20px;color:#ff8c8c;margin-top:12px;font-size:13px}.systems{display:none}.systems.show{display:block}.systems h2{font-size:30px;margin:0 0 8px}.systems>p{color:var(--mut);margin:0 0 22px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{display:block;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;transition:.18s}.card:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:0 12px 35px #0005}.icon{font-size:30px}.card h3{margin:14px 0 6px}.card p{color:var(--mut);line-height:1.45;margin:0}.card span{display:inline-block;margin-top:18px;color:var(--green);font-weight:700}.admin{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;color:var(--mut);font-size:13px}.logout{width:auto;margin:0;padding:8px 12px;background:transparent;border:1px solid var(--line);color:var(--tx)}@media(max-width:760px){.top{margin-bottom:38px}.layout{grid-template-columns:1fr;gap:26px}.intro h1{font-size:42px}.cards{grid-template-columns:1fr}}
+:root{color-scheme:dark;--bg:#07110c;--card:#101d15;--line:#294235;--tx:#f4fff7;--mut:#9fb3a6;--green:#39f58a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0%,#173c26 0,transparent 36%),radial-gradient(circle at 90% 100%,#17351f 0,transparent 35%),var(--bg);color:var(--tx);font-family:Segoe UI,system-ui,sans-serif}
+.page{width:min(820px,calc(100% - 32px));margin:auto;padding:36px 0 48px}
+.brand{display:block;width:max-content;margin:0 auto 32px;border-radius:18px}
+.brand img{display:block;width:96px;height:96px;border-radius:18px}
+.head{text-align:center;margin-bottom:28px}
+h1{margin:0 0 8px;font-size:30px;color:var(--green);outline:none}
+.head p{margin:0;color:var(--mut);line-height:1.5;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{display:block;padding:28px 24px;text-align:center;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:16px;transition:.18s}
+.card:hover{border-color:var(--green);transform:translateY(-3px);box-shadow:0 12px 35px #0005}
+.card .icon{display:block;font-size:38px;line-height:1.2}
+.card .icon img{display:inline-block;width:46px;height:46px;object-fit:contain}
+.card strong{display:block;margin:12px 0 6px;font-size:20px}
+.card small{display:block;color:var(--mut);font-size:14px;line-height:1.45}
+.login{max-width:430px;margin:auto;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 70px #0006}
+label{display:block;color:var(--mut);font-size:14px;margin:0 0 6px}
+input{width:100%;margin-bottom:16px;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:#09130d;color:var(--tx);font:inherit}
+button{font:inherit;cursor:pointer;border-radius:10px}
+.enter{width:100%;margin-top:4px;padding:13px;border:0;background:var(--green);color:#041008;font-weight:800}
+.enter:disabled{opacity:.6;cursor:default}
+.error{min-height:20px;margin:12px 0 0;color:#ff8c8c;font-size:14px}
+.status{text-align:center;color:var(--mut)}
+.links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px}
+.links a,.links button{padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mut);font-size:14px;text-decoration:none}
+.links a:hover,.links button:hover{border-color:var(--green);color:var(--green)}
+:is(a,button,input):focus-visible{outline:3px solid var(--green);outline-offset:3px}
+@media(max-width:560px){.cards{grid-template-columns:1fr}.card{padding:22px 20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<style>
-.brand span,.top>.back{display:none}.brand img{width:96px;height:96px;border-radius:18px}.top{justify-content:flex-start}.layout{margin:45px auto!important}.launcher h2{color:var(--green);text-shadow:0 0 10px rgba(57,245,138,.35)}.choice{position:relative}.choice strong{font-size:0!important;color:transparent!important}.choice strong::before{color:#f4fff7!important}.choice strong::after{font-size:18px;color:var(--green)!important;text-shadow:0 0 10px rgba(57,245,138,.35)}.choice:nth-of-type(1) strong::before{content:'🪪';position:absolute;top:14px;left:16px;font-size:32px;text-shadow:none}.choice:nth-of-type(1) strong::after{content:'Clientes'}.choice:nth-of-type(2) strong::before{content:'';position:absolute;top:12px;left:14px;width:42px;height:42px;background:url('../assets/img/suporte-icon.png') center/contain no-repeat}.choice:nth-of-type(2) strong::after{content:'Suporte'}.choice:nth-of-type(3) strong::before{content:'📋';position:absolute;top:14px;left:16px;font-size:32px;text-shadow:none}.choice:nth-of-type(3) strong::after{content:'Agenda'}.choice:nth-of-type(4) strong::before{content:'⚙️';position:absolute;top:14px;left:16px;font-size:32px;text-shadow:none}.choice:nth-of-type(4) strong::after{content:'Gestão IA'}
-.intro{display:none}.layout{display:block!important;max-width:1100px;margin:90px auto}.launcher{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:18px;background:transparent;border:0;box-shadow:none;padding:0}.launcher h2{grid-column:1/-1;text-align:center;margin:0 0 18px;font-size:30px}.choice{min-height:110px!important;height:110px;display:grid!important;place-items:center;text-align:center;text-decoration:none;color:var(--tx);background:#0b1710;border:1px solid var(--line);border-radius:16px;padding:18px;transition:.18s}.choice:hover{border-color:var(--green);transform:translateY(-3px);box-shadow:0 12px 35px #0005}.choice strong{display:block;font-size:18px}.choice small,.choice span{display:none}.back-login{grid-column:1/-1;text-align:center;display:inline-block;color:var(--mut);margin-top:12px;cursor:pointer}.login{display:none}.login.show{display:block}@media(max-width:800px){.launcher{grid-template-columns:repeat(2,1fr)!important}}@media(max-width:480px){.launcher{grid-template-columns:1fr!important}.layout{margin:45px auto}}
-</style>
-</head><body><main class="page">
-<header class="top"><a class="brand" href="../"><img src="../agenda/logo.png" alt="IA-XTECH"><span>IA-XTECH</span></a><a class="back" href="../">Voltar ao site</a></header>
-<section class="layout"><div class="launcher" id="launcher"><h2>Selecione uma opção</h2><a class="choice" href="../relatorios/"><strong>Clientes</strong></a><a class="choice" href="../suporte/"><strong>Suporte</strong></a><a class="choice" href="../agenda/"><strong>Agenda</strong></a><a class="choice" href="https://ia-xtech-online.web.app/"><strong>Gestão IA</strong></a></div><form class="login" id="form"><h2>Entrar</h2><p>Use seu e-mail e senha cadastrados.</p><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required><button id="entrar">Acessar sistemas</button><div class="error" id="erro"></div><span class="back-login" id="backChoice">← Voltar às opções</span></form>
-<section class="systems" id="systems"><div class="admin"><span id="user"></span><button class="logout" id="sair">Sair</button></div><h2>Escolha o sistema</h2><p>Qual área você deseja abrir agora?</p><div class="cards"><a class="card" href="../agenda/"><div class="icon">📋</div><h3>Agenda</h3><p>Atendimento, implantação e acompanhamento das tarefas.</p><span>Abrir agenda →</span></a><a class="card" href="https://ia-xtech-online.web.app/"><div class="icon">⚙️</div><h3>Gestão IA</h3><p>Clientes, orçamentos e contratos da empresa.</p><span>Abrir gestão →</span></a></div></section></div></section></main>
+</head>
+<body>
+<main class="page">
+<a class="brand" href="../" aria-label="Voltar ao site da IA-XTECH"><img src="../assets/img/logo-quadrada.webp" alt="" width="96" height="96"></a>
+
+<section data-view="inicio">
+  <div class="head"><h1 tabindex="-1">Como você quer entrar?</h1><p>Escolha o seu tipo de acesso.</p></div>
+  <div class="cards">
+    <a class="card" href="#cliente"><span class="icon" aria-hidden="true">🏪</span><strong>Cliente</strong><small>Relatórios e suporte para a sua empresa.</small></a>
+    <a class="card" href="#colaborador"><span class="icon" aria-hidden="true">🔐</span><strong>Colaborador (ADM)</strong><small>Agenda e gestão. Acesso com e-mail e senha.</small></a>
+  </div>
+  <div class="links"><a href="../">← Voltar ao site</a></div>
+</section>
+
+<section data-view="cliente" hidden>
+  <div class="head"><h1 tabindex="-1">Área do cliente</h1><p>O que você precisa?</p></div>
+  <div class="cards">
+    <a class="card" href="../relatorios/"><span class="icon" aria-hidden="true">📊</span><strong>Relatórios</strong><small>Conferência de vendas do sistema com o iFood.</small></a>
+    <a class="card" href="../suporte/"><span class="icon" aria-hidden="true"><img src="../assets/img/suporte-icon.png" alt=""></span><strong>Suporte</strong><small>Atendimento da equipe IA-XTECH.</small></a>
+  </div>
+  <div class="links"><a href="#">← Trocar tipo de acesso</a></div>
+</section>
+
+<section data-view="colaborador" hidden>
+  <p class="status" id="status" role="status">Verificando acesso…</p>
+  <div id="entrada" hidden>
+    <div class="head"><h1 tabindex="-1">Acesso do colaborador</h1><p>Use seu e-mail e senha cadastrados.</p></div>
+    <form class="login" id="form">
+      <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required>
+      <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+      <button class="enter" id="entrar">Entrar</button>
+      <p class="error" id="erro" role="alert"></p>
+    </form>
+  </div>
+  <div id="sistemas" hidden>
+    <div class="head"><h1 tabindex="-1">Escolha o sistema</h1><p>Conectado como <span id="usuario"></span></p></div>
+    <div class="cards">
+      <a class="card" href="../agenda/"><span class="icon" aria-hidden="true">📋</span><strong>Agenda</strong><small>Atendimento, implantação e tarefas.</small></a>
+      <a class="card" href="https://ia-xtech-online.web.app/"><span class="icon" aria-hidden="true">⚙️</span><strong>Gestão IA</strong><small>Clientes, orçamentos e contratos.</small></a>
+    </div>
+  </div>
+  <div class="links"><button type="button" id="sair" hidden>Sair da conta</button><a href="#">← Trocar tipo de acesso</a></div>
+</section>
+</main>
+
 <script type="module">
-import {firebaseConfig} from '../agenda/firebase-config.js';
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-const form=document.querySelector('#form'), launcher=document.querySelector('#launcher'), systems=document.querySelector('#systems'), error=document.querySelector('#erro'), user=document.querySelector('#user'), button=document.querySelector('#entrar'), emailInput=document.querySelector('#email'), senhaInput=document.querySelector('#senha');
-let target='';
-window.addEventListener('pageshow',()=>{target='';launcher.style.display='block';form.classList.remove('show');systems.classList.remove('show');user.textContent='';error.textContent=''});
-document.querySelectorAll('.protected').forEach(card=>card.onclick=e=>{e.preventDefault();target=card.dataset.target;launcher.style.display='none';form.classList.add('show')});
-document.querySelector('#backChoice').onclick=()=>{form.classList.remove('show');launcher.style.display='block';error.textContent=''};
-if(!firebaseConfig?.apiKey){error.textContent='Firebase ainda não foi configurado.'}else{const auth=getAuth(initializeApp(firebaseConfig));onAuthStateChanged(auth,u=>{if(u&&target){location.href=target;return}launcher.style.display='block';form.classList.remove('show');systems.classList.remove('show');});form.addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;error.textContent='';try{await signInWithEmailAndPassword(auth,emailInput.value.trim(),senhaInput.value)}catch(err){error.textContent='E-mail ou senha incorretos.'}button.disabled=false});document.querySelector('#sair').onclick=()=>signOut(auth)}
-</script></body></html>
+const $ = id => document.getElementById(id);
+const views = [...document.querySelectorAll('[data-view]')];
+let auth, sdk, loading;
+
+const focusTitle = root => [...root.querySelectorAll('h1')].find(h => h.offsetParent)?.focus();
+
+// Mostra o login, os sistemas ou uma mensagem, conforme o estado da conta
+function renderAccount(user) {
+  $('status').hidden = true;
+  $('entrada').hidden = !!user;
+  $('sistemas').hidden = !user;
+  $('sair').hidden = !user;
+  $('usuario').textContent = user?.email || '';
+  if (location.hash === '#colaborador') focusTitle(document.querySelector('[data-view=colaborador]'));
+}
+
+async function startAuth() {
+  const base = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  const [{ firebaseConfig }, app, authSdk] = await Promise.all([
+    import('../agenda/firebase-config.js'),
+    import(base + 'firebase-app.js'),
+    import(base + 'firebase-auth.js')
+  ]);
+  sdk = authSdk;
+  auth = sdk.getAuth(app.initializeApp(firebaseConfig));
+  sdk.onAuthStateChanged(auth, renderAccount);
+}
+
+function route(moved) {
+  const name = location.hash.slice(1);
+  const current = views.find(v => v.dataset.view === name) || views[0];
+  views.forEach(v => { v.hidden = v !== current; });
+  if (current.dataset.view === 'colaborador') {
+    loading ??= startAuth().catch(() => {
+      $('status').textContent = 'Não foi possível carregar o login. Verifique a internet e atualize a página.';
+    });
+  }
+  if (moved) focusTitle(current);
+}
+
+const messages = {
+  'auth/network-request-failed': 'Sem conexão. Verifique a internet e tente de novo.',
+  'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
+  'auth/user-disabled': 'Este acesso foi desativado. Fale com o administrador.',
+  'auth/invalid-credential': 'E-mail ou senha incorretos.',
+  'auth/wrong-password': 'E-mail ou senha incorretos.',
+  'auth/user-not-found': 'E-mail ou senha incorretos.'
+};
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('entrar').disabled = true;
+  $('erro').textContent = '';
+  try {
+    await sdk.signInWithEmailAndPassword(auth, $('email').value.trim(), $('senha').value);
+  } catch (err) {
+    $('erro').textContent = messages[err.code] || 'Não foi possível entrar. Tente de novo.';
+  }
+  $('senha').value = '';
+  $('entrar').disabled = false;
+});
+$('sair').addEventListener('click', () => sdk.signOut(auth));
+
+window.addEventListener('hashchange', () => route(true));
+route(false);
+</script>
+</body>
+</html>

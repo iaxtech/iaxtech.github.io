@@ -3,11 +3,21 @@ window.addEventListener('scroll', () => header?.classList.toggle('scrolled', win
 
 const menuBtn = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.nav');
-menuBtn?.addEventListener('click', () => {
-  const open = nav.classList.toggle('open');
+const setMenu = open => {
+  nav.classList.toggle('open', open);
   menuBtn.setAttribute('aria-expanded', String(open));
-});
-nav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
+  menuBtn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+};
+if (menuBtn && nav) {
+  menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+}
 
 const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
@@ -20,7 +30,7 @@ const observer = new IntersectionObserver(entries => {
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
 const tilt = document.querySelector('.tilt-card');
-if (tilt && matchMedia('(pointer:fine)').matches) {
+if (tilt && matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   tilt.parentElement.addEventListener('mousemove', e => {
     const r = tilt.parentElement.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
@@ -33,15 +43,36 @@ if (tilt && matchMedia('(pointer:fine)').matches) {
 }
 
 const galleryImage = document.querySelector('#gallery-image');
-document.querySelectorAll('.gallery-tab').forEach(btn => btn.addEventListener('click', () => {
-  document.querySelectorAll('.gallery-tab').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+const galleryPanel = document.querySelector('#gallery-panel');
+const tabs = [...document.querySelectorAll('.gallery-tab')];
+let galleryTimer;
+const selectTab = btn => {
+  tabs.forEach(t => {
+    const selected = t === btn;
+    t.classList.toggle('active', selected);
+    t.setAttribute('aria-selected', String(selected));
+    t.tabIndex = selected ? 0 : -1;
+  });
+  galleryPanel.setAttribute('aria-labelledby', btn.id);
   galleryImage.style.opacity = '0';
-  setTimeout(() => {
+  clearTimeout(galleryTimer);
+  galleryTimer = setTimeout(() => {
     galleryImage.src = btn.dataset.image;
+    galleryImage.alt = btn.dataset.alt;
     galleryImage.style.opacity = '1';
   }, 180);
-}));
+};
+tabs.forEach((btn, i) => {
+  btn.addEventListener('click', () => selectTab(btn));
+  btn.addEventListener('keydown', e => {
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const target = tabs[(next + tabs.length) % tabs.length];
+    target.focus();
+    selectTab(target);
+  });
+});
 
 const form = document.querySelector('#contact-form');
 const msg = document.querySelector('#form-message');
